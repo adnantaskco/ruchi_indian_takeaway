@@ -6,16 +6,16 @@ import { NewsletterSection } from "@/components/NewsletterSection";
 export const metadata: Metadata = {
   title: "Contact & Delivery Areas",
   description:
-    "Contact Ruchi Indian Takeaway at 1 St. Helens Road, Belle Vue, Doncaster, DN4 5EQ. Call 01302 322 737, check DN1–DN6 & DN11 delivery postcodes and view our opening hours.",
+    "Contact Ruchi Blackpool at 303-305 Squires Gate Lane, Blackpool, FY4 3RG. Call 01253 400300 or 01253 400310, check delivery postcode FY4 and view our opening hours.",
 };
 
 export default function ContactPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Belle Vue · Doncaster"
+        eyebrow="Squires Gate Lane · Blackpool"
         title="Contact & Location"
-        description="Call us on 01302 322 737, check if your postcode falls inside our delivery area, or send a message to our team."
+        description="Call us on 01253 400300 or 01253 400310, check your delivery postcode, or send a message to our team."
         breadcrumb="Contact"
       />
       <ContactSection />

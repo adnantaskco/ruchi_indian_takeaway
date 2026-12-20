@@ -1,10 +1,10 @@
 "use client";
 
+import { useStoreData } from "./StoreDataContext";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
-import { SITE } from "@/lib/site-data";
 
 interface GallerySectionProps {
   enableFilters?: boolean;
@@ -17,18 +17,19 @@ export function GallerySection({
   limit,
   showCta = false,
 }: GallerySectionProps) {
+  const { gallery } = useStoreData();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const categories = [
     "All",
-    ...Array.from(new Set(SITE.gallery.map((g) => g.category))),
+    ...Array.from(new Set(gallery.map((g) => g.category))),
   ];
 
   const filteredPhotos =
     selectedCategory === "All"
-      ? SITE.gallery
-      : SITE.gallery.filter((p) => p.category === selectedCategory);
+      ? gallery
+      : gallery.filter((p) => p.category === selectedCategory);
 
   const displayedPhotos = limit
     ? filteredPhotos.slice(0, limit)
@@ -81,7 +82,7 @@ export function GallerySection({
           ) : (
             <p className="text-sm text-muted max-w-md">
               Tap any photograph to inspect up close. Real dishes prepared in
-              our Belle Vue kitchen.
+              our Squires Gate Lane kitchen.
             </p>
           )}
         </div>

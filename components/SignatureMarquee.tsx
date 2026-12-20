@@ -5,7 +5,7 @@ const MARQUEE_ITEMS = [
   "Chef Akbar's Signature Specials",
   "10% Off Collection Over £20",
   "Free Onion Bhajis Over £35",
-  "Family Run in Belle Vue, Doncaster",
+  "Family Run in Blackpool · FY4 3RG",
   "115+ Fresh Regional Dishes",
   "Open 7 Days · 17:00 – 23:00",
 ];

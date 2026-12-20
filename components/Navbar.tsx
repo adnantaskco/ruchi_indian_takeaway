@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, Phone, ShoppingBag, User, X } from "lucide-react";
-import { SITE } from "@/lib/site-data";
 import { getLondonOpenStatus, type OpenStatus } from "@/lib/hours";
 import { formatPrice } from "@/lib/menu";
 import { useAuth } from "./AuthContext";
+import { useStoreData } from "./StoreDataContext";
 import { BrandLogo } from "./BrandLogo";
 import { ThemeToggle } from "./ThemeToggle";
 import { useCart } from "./CartContext";
@@ -25,6 +25,7 @@ export const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const { user, isAuthenticated } = useAuth();
+  const { settings } = useStoreData();
   const { itemCount, total, openCart } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -44,6 +45,17 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const effectiveStatus =
+    settings.openOverride === "FORCE_OPEN"
+      ? { isOpen: true, label: "Open Now", detail: settings.holidayBanner || "Accepting orders" }
+      : settings.openOverride === "FORCE_CLOSED"
+      ? {
+          isOpen: false,
+          label: "Paused / Closed",
+          detail: settings.holidayBanner || "Temporarily not taking orders",
+        }
+      : status;
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
@@ -58,29 +70,29 @@ export function Navbar() {
           <div className="flex items-center gap-2.5 text-cream/80 truncate">
             <span
               className={`inline-flex h-2 w-2 rounded-full shrink-0 ${
-                status
-                  ? status.isOpen
+                effectiveStatus
+                  ? effectiveStatus.isOpen
                     ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]"
                     : "bg-crimson-bright"
                   : "bg-saffron"
               }`}
             />
             <span className="font-medium tracking-wide uppercase">
-              {status ? status.label : SITE.hours.label}
+              {effectiveStatus ? effectiveStatus.label : settings.hoursLabel}
             </span>
             <span className="hidden sm:inline text-cream/50">·</span>
-            <span className="hidden sm:inline text-cream/65">
-              {status ? status.detail : SITE.address.city}
+            <span className="hidden sm:inline text-cream/65 truncate">
+              {effectiveStatus ? effectiveStatus.detail : settings.city}
             </span>
           </div>
 
           <a
-            href={SITE.phoneHref}
+            href={`tel:${settings.phone.replace(/\s+/g, "")}`}
             className="inline-flex items-center gap-1.5 text-saffron-light hover:text-cream transition-colors font-medium shrink-0"
           >
             <Phone className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Phone Orders:</span>
-            <span>{SITE.phone}</span>
+            <span>{settings.phone}</span>
           </a>
         </div>
       </div>
@@ -218,11 +230,11 @@ export function Navbar() {
                   : "Sign In / Register"}
               </Link>
               <a
-                href={SITE.phoneHref}
+                href={`tel:${settings.phone.replace(/\s+/g, "")}`}
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-saffron/40 py-3 text-sm font-medium text-saffron-light"
               >
                 <Phone className="h-4 w-4" />
-                Call {SITE.phone}
+                Call {settings.phone}
               </a>
             </div>
           </div>

@@ -1,11 +1,12 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { type ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { CheckCircle2, ShoppingBag } from "lucide-react";
 import { formatPrice } from "@/lib/menu";
 import { AuthProvider } from "./AuthContext";
 import { CartProvider, useCart } from "./CartContext";
+import { StoreDataProvider } from "./StoreDataContext";
 import { ThemeProvider } from "./ThemeContext";
 import { UIProvider, useUI } from "./UIContext";
 import { Navbar } from "./Navbar";
@@ -17,7 +18,8 @@ function GlobalOverlays() {
   const pathname = usePathname();
   const { toastMessage, itemCount, total, openCart } = useCart();
   const { allergyOpen, openAllergy, closeAllergy } = useUI();
-  const hideMobileBar = pathname.startsWith("/checkout");
+  const hideMobileBar =
+    pathname.startsWith("/checkout") || pathname.startsWith("/admin");
 
   return (
     <>
@@ -58,21 +60,42 @@ function GlobalOverlays() {
   );
 }
 
+function ShellInner({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const isAdminRoute = pathname.startsWith("/admin");
+
+  if (isAdminRoute) {
+    return (
+      <div className="min-h-screen flex flex-col bg-ivory text-ink">
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-ivory text-ink">
+      <Navbar />
+      <main className="flex-1">{children}</main>
+      <Footer />
+      <GlobalOverlays />
+    </div>
+  );
+}
+
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <CartProvider>
-          <UIProvider>
-            <div className="min-h-screen flex flex-col bg-ivory text-ink">
-              <Navbar />
-              <main className="flex-1">{children}</main>
-              <Footer />
-              <GlobalOverlays />
-            </div>
-          </UIProvider>
-        </CartProvider>
-      </AuthProvider>
+      <StoreDataProvider>
+        <AuthProvider>
+          <CartProvider>
+            <UIProvider>
+              <Suspense fallback={null}>
+                <ShellInner>{children}</ShellInner>
+              </Suspense>
+            </UIProvider>
+          </CartProvider>
+        </AuthProvider>
+      </StoreDataProvider>
     </ThemeProvider>
   );
 }

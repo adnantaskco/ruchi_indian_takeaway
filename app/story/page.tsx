@@ -9,7 +9,7 @@ import { HowItWorksSection } from "@/components/HowItWorksSection";
 export const metadata: Metadata = {
   title: "Our Story",
   description:
-    "Discover the family-run story behind Ruchi Indian Takeaway in Belle Vue, Doncaster — led by Chef Akbar and inspired by British Bangladeshi and Indian culinary craft.",
+    "Discover the family-run story behind Ruchi Blackpool on Squires Gate Lane — led by Chef Akbar and inspired by British Bangladeshi and Indian culinary craft.",
 };
 
 const PILLARS = [
@@ -29,7 +29,7 @@ const PILLARS = [
     icon: HeartHandshake,
     title: "Family-Run Hospitality",
     description:
-      "Loved by Belle Vue and Doncaster locals for warm service, generous portions and reliable preparation times.",
+      "Loved by Squires Gate Lane and Blackpool locals for warm service, generous portions and reliable preparation times.",
   },
 ];
 
@@ -39,7 +39,7 @@ export default function StoryPage() {
       <PageHeader
         eyebrow="Heritage & Craft"
         title="Our Story"
-        description="Meet Chef Akbar and the family-run team behind one of Doncaster's best-loved British Bangladeshi & Indian takeaways."
+        description="Meet Chef Akbar and the family-run team behind Ruchi Blackpool on Squires Gate Lane."
         breadcrumb="Our Story"
       />
       <StorySection />

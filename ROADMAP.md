@@ -4,7 +4,7 @@ This file records the agreed future upgrade plan for **Ruchi Indian Takeaway** (
 
 ## Current Status (Frontend Complete)
 - **Framework:** Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript, Tailwind CSS `4.3.3`
-- **Real Data Loaded:** 9 menu categories, 115 items, sub-items & Value Meal Offer For 2 modifiers (`data/menu.json`), real business details, story, reviews, offers, delivery postcodes (`DN1–DN6`, `DN11`), and real gallery/logo assets (`public/images/ruchi/`)
+- **Real Data Loaded:** 9 menu categories, 115 items, sub-items & Value Meal Offer For 2 modifiers (`data/menu.json`), **Ruchi Blackpool** (`303-305 Squires Gate Lane, Blackpool, FY4 3RG`, phones `01253 400300` / `01253 400310`), delivery postcode (`FY4`), story, reviews, offers, and real gallery/logo assets (`public/images/ruchi/`)
 - **Pages Built:** `/`, `/menu`, `/offers`, `/story`, `/reviews`, `/gallery`, `/contact`, `/checkout`, `/signin`, `/account`
 - **Features:**
   - Official vector SVG logo (`public/images/ruchi/footer-logo.svg`) in Navbar & Footer
@@ -37,7 +37,7 @@ Goal: Make the entire website production-ready and 100% manageable without editi
 - **Menu, Offers & Store Controls:**
   - Full CRUD for categories, dishes, prices, sub-items, modifiers, Set Meals, and stock availability (Available / Sold Out)
   - Opening hours editor, manual **Open / Closed / Holiday Pause** toggle
-  - Postcode rules (`DN1–DN6`, `DN11`), real distance-based delivery fee calculation, minimum spend & promo codes
+  - Postcode rules (`FY4` — confirm any extra Blackpool postcodes like `FY1–FY3`, `FY5`, `FY8`), real distance-based delivery fee calculation, minimum spend & promo codes
 - **Secure Authentication & Roles:**
   - Proper password hashing (bcrypt/Argon2), email verification, password reset
   - Roles: `Admin`, `Staff/Kitchen`, `Customer`

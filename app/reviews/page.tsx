@@ -8,14 +8,14 @@ import { SITE } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "Customer Reviews",
   description:
-    "Read genuine customer reviews for Ruchi Indian Takeaway in Doncaster — loved for flavourful curries, kufta bari starters, fresh salads and friendly service.",
+    "Read genuine customer reviews for Ruchi Indian Takeaway — loved for flavourful curries, kufta bari starters, fresh salads and friendly service.",
 };
 
 export default function ReviewsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Doncaster Feedback"
+        eyebrow="Customer Feedback"
         title="Customer Reviews"
         description="Read what returning locals say about our freshly cooked curries, tandoori starters and attentive takeaway service."
         breadcrumb="Reviews"
@@ -66,7 +66,7 @@ export default function ReviewsPage() {
           </h2>
           <p className="text-sm sm:text-base text-muted max-w-xl mx-auto">
             Order directly for collection (~25 mins, 10% off over £20) or home
-            delivery (~60 mins) across Doncaster.
+            delivery (~60 mins) across Blackpool (FY4).
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4 pt-2">
             <Link

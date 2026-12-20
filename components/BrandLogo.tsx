@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useStoreData } from "./StoreDataContext";
 
 interface BrandLogoProps {
   variant?: "light" | "dark";
@@ -11,6 +14,7 @@ export function BrandLogo({
   size = "md",
   showTagline = false,
 }: BrandLogoProps) {
+  const { settings } = useStoreData();
   const dimensions =
     size === "lg"
       ? { width: 192, height: 64, className: "h-12 sm:h-14 w-auto" }
@@ -21,8 +25,8 @@ export function BrandLogo({
   return (
     <span className="inline-flex flex-col leading-none select-none">
       <Image
-        src="/images/ruchi/footer-logo.svg"
-        alt="Ruchi Indian Takeaway"
+        src={settings.logoUrl || "/images/ruchi/footer-logo.svg"}
+        alt={settings.name || "Ruchi Blackpool"}
         width={dimensions.width}
         height={dimensions.height}
         unoptimized

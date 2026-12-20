@@ -10,8 +10,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { SITE } from "@/lib/site-data";
 import { isPostcodeEligible } from "@/lib/menu";
+import { useStoreData } from "./StoreDataContext";
 import type { CartItem, OrderType, SelectedModifier } from "@/lib/types";
 
 interface StoredCartState {
@@ -140,6 +140,7 @@ function makeCartKey(
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { settings } = useStoreData();
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const { items, orderType, postcode } = state;
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -230,8 +231,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const closeCart = useCallback(() => setIsCartOpen(false), []);
 
   const postcodeStatus = useMemo(
-    () => isPostcodeEligible(postcode, SITE.ordering.deliveryPostcodes),
-    [postcode]
+    () => isPostcodeEligible(postcode, settings.deliveryPostcodes),
+    [postcode, settings.deliveryPostcodes]
   );
 
   const itemCount = useMemo(
@@ -247,32 +248,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const collectionDiscount = useMemo(() => {
     if (
       orderType === "collection" &&
-      subtotal >= SITE.ordering.collectionDiscountThreshold
+      subtotal >= settings.collectionDiscountThreshold
     ) {
       return Number(
-        ((subtotal * SITE.ordering.collectionDiscountPercent) / 100).toFixed(2)
+        ((subtotal * settings.collectionDiscountPercent) / 100).toFixed(2)
       );
     }
     return 0;
-  }, [orderType, subtotal]);
+  }, [
+    orderType,
+    subtotal,
+    settings.collectionDiscountThreshold,
+    settings.collectionDiscountPercent,
+  ]);
 
   const total = useMemo(
     () => Math.max(0, Number((subtotal - collectionDiscount).toFixed(2))),
     [subtotal, collectionDiscount]
   );
 
-  const qualifiesForFreeBhajis =
-    subtotal >= SITE.ordering.freeBhajiThreshold;
+  const qualifiesForFreeBhajis = subtotal >= settings.freeBhajiThreshold;
   const amountToCollectionDiscount = Math.max(
     0,
-    SITE.ordering.collectionDiscountThreshold - subtotal
+    settings.collectionDiscountThreshold - subtotal
   );
-  const amountToFreeBhajis = Math.max(
-    0,
-    SITE.ordering.freeBhajiThreshold - subtotal
-  );
+  const amountToFreeBhajis = Math.max(0, settings.freeBhajiThreshold - subtotal);
   const meetsDeliveryMinimum =
-    orderType === "collection" || subtotal >= SITE.ordering.minDeliveryOrder;
+    orderType === "collection" || subtotal >= settings.minDeliveryOrder;
 
   const value = useMemo<CartContextValue>(
     () => ({

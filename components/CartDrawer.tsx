@@ -128,7 +128,7 @@ export function CartDrawer({ onOpenAllergy }: CartDrawerProps) {
                 type="text"
                 value={postcode}
                 onChange={(e) => setPostcode(e.target.value)}
-                placeholder="Check postcode (e.g. DN4 5EQ)"
+                placeholder="Check postcode (e.g. FY4 3RG)"
                 className="w-full rounded-xl border border-sand bg-ivory px-3.5 py-2 text-xs text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-saffron uppercase"
               />
               {postcode.trim().length >= 3 && (
@@ -148,7 +148,7 @@ export function CartDrawer({ onOpenAllergy }: CartDrawerProps) {
                   ) : (
                     <>
                       <AlertCircle className="h-3.5 w-3.5" />
-                      We deliver to DN1–DN6 &amp; DN11. Switch to collection?
+                      We deliver to FY4. Switch to collection?
                     </>
                   )}
                 </p>

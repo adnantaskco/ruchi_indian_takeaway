@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import {
   CheckCircle2,
   Clock,
+  ExternalLink,
   Mail,
   MapPin,
   Phone,
@@ -30,7 +31,7 @@ export function ContactSection() {
     ? isPostcodeEligible(checkPostcode, SITE.ordering.deliveryPostcodes)
     : null;
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!formState.name.trim()) {
       setErrorText("Please enter your name.");
@@ -50,9 +51,25 @@ export function ContactSection() {
       setFormStatus("error");
       return;
     }
-    setErrorText("");
-    setFormStatus("sent");
-    setFormState({ name: "", email: "", phone: "", message: "" });
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formState),
+      });
+      if (!res.ok) {
+        const d = (await res.json()) as { error?: string };
+        setErrorText(d.error ?? "Unable to send message.");
+        setFormStatus("error");
+        return;
+      }
+      setErrorText("");
+      setFormStatus("sent");
+      setFormState({ name: "", email: "", phone: "", message: "" });
+    } catch {
+      setErrorText("Network error. Please call us instead.");
+      setFormStatus("error");
+    }
   };
 
   return (
@@ -67,7 +84,7 @@ export function ContactSection() {
           </h2>
           <p className="text-sm text-muted mt-3">
             Whether you&apos;re calling with good news, dietary questions or an
-            order enquiry, our Belle Vue team is happy to help.
+            order enquiry, our Squires Gate Lane team is happy to help.
           </p>
         </div>
 
@@ -83,12 +100,20 @@ export function ContactSection() {
                   <p className="text-xs uppercase tracking-wider text-muted font-semibold">
                     Phone Orders
                   </p>
-                  <a
-                    href={SITE.phoneHref}
-                    className="font-serif text-2xl font-semibold text-ink hover:text-crimson transition-colors"
-                  >
-                    {SITE.phone}
-                  </a>
+                  <div className="flex flex-col">
+                    <a
+                      href={SITE.phoneHref}
+                      className="font-serif text-2xl font-semibold text-ink hover:text-crimson transition-colors"
+                    >
+                      {SITE.phone}
+                    </a>
+                    <a
+                      href={SITE.phoneSecondaryHref}
+                      className="font-serif text-xl font-semibold text-ink/85 hover:text-crimson transition-colors"
+                    >
+                      {SITE.phoneSecondary}
+                    </a>
+                  </div>
                 </div>
               </div>
 
@@ -118,10 +143,19 @@ export function ContactSection() {
                     Address
                   </p>
                   <p className="text-sm text-ink font-medium leading-relaxed">
-                    {SITE.address.line1}, {SITE.address.line2}
+                    {SITE.address.line1}
                     <br />
                     {SITE.address.city}, {SITE.address.postcode}
                   </p>
+                  <a
+                    href={SITE.maps.shareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-saffron-dark hover:text-crimson transition-colors mt-1.5"
+                  >
+                    Get Directions on Google Maps
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
                 </div>
               </div>
 
@@ -166,7 +200,7 @@ export function ContactSection() {
                 type="text"
                 value={checkPostcode}
                 onChange={(e) => setCheckPostcode(e.target.value)}
-                placeholder="Type your postcode (e.g. DN4 5EQ)"
+                placeholder="Type your postcode (e.g. FY4 3RG)"
                 className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-2.5 text-base sm:text-sm text-cream placeholder:text-cream/50 uppercase focus:outline-none focus:ring-2 focus:ring-saffron"
               />
               {postcodeResult && (
@@ -179,7 +213,7 @@ export function ContactSection() {
                 >
                   {postcodeResult.valid
                     ? `Great news — we deliver to ${postcodeResult.prefix}. Minimum spend £${SITE.ordering.minDeliveryOrder} (£${SITE.ordering.deliveryChargePerMile}/mile).`
-                    : "Outside listed delivery postcodes (DN1–DN6 & DN11). Collection is always welcome with 10% off over £20!"}
+                    : "Outside listed delivery postcode (FY4). Collection is always welcome with 10% off over £20!"}
                 </p>
               )}
             </div>
@@ -201,17 +235,14 @@ export function ContactSection() {
                   <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-ink">
-                      Message ready to send
+                      Message received!
                     </p>
                     <p className="text-sm text-muted mt-1">
-                      This frontend preview does not transmit emails yet. For
-                      immediate assistance, please call{" "}
+                      Thank you — your message has been saved in our inbox and
+                      our team will get back to you shortly. For urgent orders,
+                      call{" "}
                       <a href={SITE.phoneHref} className="underline font-semibold">
                         {SITE.phone}
-                      </a>{" "}
-                      or email{" "}
-                      <a href={SITE.emailHref} className="underline font-semibold">
-                        {SITE.email}
                       </a>
                       .
                     </p>
@@ -273,14 +304,31 @@ export function ContactSection() {
               )}
             </div>
 
-            {/* Clean Embedded OpenStreetMap */}
-            <div className="overflow-hidden rounded-3xl border border-sand shadow-sm h-[280px] bg-parchment">
-              <iframe
-                title="Ruchi Indian Takeaway Doncaster Location Map"
-                src="https://www.openstreetmap.org/export/embed.html?bbox=-1.134608%2C53.504129%2C-1.084608%2C53.530129&layer=mapnik&marker=53.517129%2C-1.109608"
-                className="w-full h-full border-0"
-                loading="lazy"
-              />
+            {/* Clean Embedded Google Map */}
+            <div className="space-y-3">
+              <div className="overflow-hidden rounded-3xl border border-sand shadow-sm h-[300px] bg-parchment">
+                <iframe
+                  title="Ruchi Indian Takeaway Blackpool Google Map"
+                  src={SITE.maps.embedUrl}
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted">
+                <span>
+                  Coordinates: {SITE.coordinates.lat}, {SITE.coordinates.lng}
+                </span>
+                <a
+                  href={SITE.maps.shareUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-crimson hover:text-saffron-dark transition-colors"
+                >
+                  Open in Google Maps
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
             </div>
           </div>
         </div>

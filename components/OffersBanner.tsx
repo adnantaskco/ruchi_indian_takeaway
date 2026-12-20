@@ -1,12 +1,14 @@
 "use client";
 
+import { useStoreData } from "./StoreDataContext";
 import Link from "next/link";
 import { ArrowRight, Gift, Percent } from "lucide-react";
-import { SITE } from "@/lib/site-data";
 import { useCart } from "./CartContext";
 
 export function OffersBanner() {
   const { setOrderType } = useCart();
+  const { offers } = useStoreData();
+  const activeOffers = offers.filter((o) => o.active);
 
   return (
     <section
@@ -30,7 +32,7 @@ export function OffersBanner() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {SITE.offers.map((offer, index) => {
+          {activeOffers.map((offer, index) => {
             const isPrimary = index === 0;
             const Icon = isPrimary ? Percent : Gift;
             return (

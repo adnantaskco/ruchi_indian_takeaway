@@ -1,0 +1,410 @@
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import rawMenu from "@/data/menu.json";
+import { SITE } from "@/lib/site-data";
+import type { MenuDataset } from "@/lib/types";
+import type { CmsContent, StoreSettings } from "@/lib/site-types";
+
+const DB_DIR = path.join(process.cwd(), "data");
+const DB_PATH = path.join(DB_DIR, "ruchi.db");
+
+function hashSeedPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+function initSchema(db: DatabaseSync) {
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA foreign_keys = ON;
+
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      phone TEXT NOT NULL DEFAULT '',
+      address_line TEXT NOT NULL DEFAULT '',
+      postcode TEXT NOT NULL DEFAULT '',
+      role TEXT NOT NULL DEFAULT 'CUSTOMER',
+      password_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      token TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS categories (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      position INTEGER NOT NULL DEFAULT 1
+    );
+
+    CREATE TABLE IF NOT EXISTS menu_items (
+      id TEXT PRIMARY KEY,
+      category_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      price REAL NOT NULL DEFAULT 0,
+      subitems_json TEXT NOT NULL DEFAULT '[]',
+      modifier_group_ids_json TEXT NOT NULL DEFAULT '[]',
+      available INTEGER NOT NULL DEFAULT 1,
+      position INTEGER NOT NULL DEFAULT 1,
+      FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS modifier_groups (
+      id TEXT PRIMARY KEY,
+      data_json TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS orders (
+      id TEXT PRIMARY KEY,
+      reference TEXT NOT NULL UNIQUE,
+      user_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      order_type TEXT NOT NULL,
+      payment_method TEXT NOT NULL,
+      payment_status TEXT NOT NULL DEFAULT 'UNPAID',
+      stripe_session_id TEXT,
+      status TEXT NOT NULL DEFAULT 'NEW',
+      eta_minutes INTEGER,
+      requested_time TEXT NOT NULL,
+      customer_name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      email TEXT NOT NULL DEFAULT '',
+      address_line TEXT NOT NULL DEFAULT '',
+      postcode TEXT NOT NULL DEFAULT '',
+      notes TEXT NOT NULL DEFAULT '',
+      free_bhaji_requested INTEGER NOT NULL DEFAULT 0,
+      items_json TEXT NOT NULL,
+      subtotal REAL NOT NULL,
+      collection_discount REAL NOT NULL DEFAULT 0,
+      total REAL NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS store_kv (
+      key TEXT PRIMARY KEY,
+      value_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS offers (
+      id TEXT PRIMARY KEY,
+      badge TEXT NOT NULL,
+      title TEXT NOT NULL,
+      highlight TEXT NOT NULL,
+      description TEXT NOT NULL,
+      order_type TEXT NOT NULL DEFAULT 'collection',
+      active INTEGER NOT NULL DEFAULT 1,
+      position INTEGER NOT NULL DEFAULT 1
+    );
+
+    CREATE TABLE IF NOT EXISTS reviews (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      role TEXT NOT NULL,
+      rating INTEGER NOT NULL DEFAULT 5,
+      quote TEXT NOT NULL,
+      active INTEGER NOT NULL DEFAULT 1,
+      position INTEGER NOT NULL DEFAULT 1
+    );
+
+    CREATE TABLE IF NOT EXISTS gallery (
+      id TEXT PRIMARY KEY,
+      src TEXT NOT NULL,
+      alt TEXT NOT NULL,
+      caption TEXT NOT NULL,
+      category TEXT NOT NULL,
+      position INTEGER NOT NULL DEFAULT 1
+    );
+
+    CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT NOT NULL DEFAULT '',
+      message TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'NEW',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS subscribers (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      created_at TEXT NOT NULL
+    );
+  `);
+}
+
+function getDefaultSettings(): StoreSettings {
+  return {
+    name: SITE.name,
+    tagline: SITE.tagline,
+    phone: SITE.phone,
+    phoneSecondary: SITE.phoneSecondary,
+    email: SITE.email,
+    addressLine1: SITE.address.line1,
+    city: SITE.address.city,
+    postcode: SITE.address.postcode,
+    mapsShareUrl: SITE.maps.shareUrl,
+    mapsEmbedUrl: SITE.maps.embedUrl,
+    lat: SITE.coordinates.lat,
+    lng: SITE.coordinates.lng,
+    hoursLabel: SITE.hours.label,
+    hoursDays: SITE.hours.days,
+    openHour: SITE.hours.openHour,
+    openMinute: SITE.hours.openMinute,
+    closeHour: SITE.hours.closeHour,
+    closeMinute: SITE.hours.closeMinute,
+    openOverride: "AUTO",
+    holidayBanner: "",
+    deliveryMinutes: SITE.prepTimes.deliveryMinutes,
+    collectionMinutes: SITE.prepTimes.collectionMinutes,
+    deliveryPostcodes: [...SITE.ordering.deliveryPostcodes],
+    minDeliveryOrder: SITE.ordering.minDeliveryOrder,
+    deliveryChargePerMile: SITE.ordering.deliveryChargePerMile,
+    collectionDiscountPercent: SITE.ordering.collectionDiscountPercent,
+    collectionDiscountThreshold: SITE.ordering.collectionDiscountThreshold,
+    freeBhajiThreshold: SITE.ordering.freeBhajiThreshold,
+    logoUrl: "/images/ruchi/footer-logo.svg",
+    socialFacebook: SITE.social[0].href,
+    socialInstagram: SITE.social[1].href,
+    allergyNotice: SITE.allergyNotice,
+  };
+}
+
+function getDefaultCms(): CmsContent {
+  return {
+    heroBadge: "Squires Gate Lane · Blackpool · Family Run",
+    heroTitle: "British Bangladeshi",
+    heroTitleAccent: "& Indian",
+    heroTitleEnd: "Cuisine",
+    heroSubtitle: SITE.heroSubtitle,
+    heroDescription: SITE.heroDescription,
+    heroPrimaryCta: "Explore Menu & Order",
+    heroImageMain: "/images/ruchi/gallery/1.jpg",
+    heroImageTop: "/images/ruchi/gallery/7.jpg",
+    heroImageBottom: "/images/ruchi/gallery/2.jpg",
+    storyEyebrow: SITE.story.subheading,
+    storyHeading: SITE.story.heading,
+    storyParagraph1: SITE.story.paragraphs[0],
+    storyParagraph2: SITE.story.paragraphs[1],
+    storyChefName: "Chef Akbar",
+    storyChefNote:
+      "Selecting the finest spices and freshest ingredients daily on Squires Gate Lane.",
+    storyImage: "/images/ruchi/gallery/8.jpg",
+    menuIntro: SITE.story.menuIntro,
+    footerBlurb:
+      "Family-run British Bangladeshi & Indian takeaway on Squires Gate Lane, Blackpool with fresh regional curries and chargrills.",
+  };
+}
+
+function seedIfNeeded(db: DatabaseSync) {
+  const now = new Date().toISOString();
+
+  // Seed default users
+  const userCount = (
+    db.prepare("SELECT COUNT(*) as count FROM users").get() as { count: number }
+  ).count;
+  if (userCount === 0) {
+    const insertUser = db.prepare(`
+      INSERT OR IGNORE INTO users (id, name, email, phone, address_line, postcode, role, password_hash, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    const adminEmail = (
+      process.env.ADMIN_EMAIL || "admin@ruchiblackpool.co.uk"
+    )
+      .trim()
+      .toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD || "admin1234";
+    const staffEmail = (
+      process.env.STAFF_EMAIL || "kitchen@ruchiblackpool.co.uk"
+    )
+      .trim()
+      .toLowerCase();
+    const staffPassword = process.env.STAFF_PASSWORD || "kitchen123";
+
+    insertUser.run(
+      "admin-ruchi",
+      "Ruchi Admin",
+      adminEmail,
+      "01253 400300",
+      "303-305 Squires Gate Lane",
+      "FY4 3RG",
+      "ADMIN",
+      hashSeedPassword(adminPassword),
+      now
+    );
+    insertUser.run(
+      "staff-kitchen",
+      "Kitchen Staff",
+      staffEmail,
+      "01253 400310",
+      "303-305 Squires Gate Lane",
+      "FY4 3RG",
+      "STAFF",
+      hashSeedPassword(staffPassword),
+      now
+    );
+    insertUser.run(
+      "demo-customer",
+      "Polly Davies",
+      "demo@ruchionline.co.uk",
+      "01253 400300",
+      "303-305 Squires Gate Lane",
+      "FY4 3RG",
+      "CUSTOMER",
+      hashSeedPassword("ruchi123"),
+      now
+    );
+  }
+
+  // Seed menu categories, items, modifier groups
+  const catCount = (
+    db.prepare("SELECT COUNT(*) as count FROM categories").get() as {
+      count: number;
+    }
+  ).count;
+  if (catCount === 0) {
+    const menuData = rawMenu as unknown as MenuDataset;
+    const insertCat = db.prepare(`
+      INSERT OR IGNORE INTO categories (id, slug, name, description, position)
+      VALUES (?, ?, ?, ?, ?)
+    `);
+    const insertItem = db.prepare(`
+      INSERT OR IGNORE INTO menu_items (id, category_id, name, description, price, subitems_json, modifier_group_ids_json, available, position)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+    `);
+    const insertMod = db.prepare(`
+      INSERT OR IGNORE INTO modifier_groups (id, data_json)
+      VALUES (?, ?)
+    `);
+
+    db.exec("BEGIN");
+    try {
+      menuData.categories.forEach((cat, cIdx) => {
+        insertCat.run(cat.id, cat.slug, cat.name, cat.description ?? "", cIdx + 1);
+        cat.items.forEach((item, iIdx) => {
+          insertItem.run(
+            item.id,
+            cat.id,
+            item.name,
+            item.description ?? "",
+            item.price,
+            JSON.stringify(item.subitems ?? []),
+            JSON.stringify(item.modifierGroupIds ?? []),
+            iIdx + 1
+          );
+        });
+      });
+      Object.values(menuData.modifierGroups).forEach((grp) => {
+        insertMod.run(grp.id, JSON.stringify(grp));
+      });
+      db.exec("COMMIT");
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+
+  // Seed store settings & CMS
+  const settingsRow = db
+    .prepare("SELECT key FROM store_kv WHERE key = ?")
+    .get("settings");
+  if (!settingsRow) {
+    db.prepare(
+      "INSERT INTO store_kv (key, value_json, updated_at) VALUES (?, ?, ?)"
+    ).run("settings", JSON.stringify(getDefaultSettings()), now);
+  }
+  const cmsRow = db
+    .prepare("SELECT key FROM store_kv WHERE key = ?")
+    .get("cms");
+  if (!cmsRow) {
+    db.prepare(
+      "INSERT INTO store_kv (key, value_json, updated_at) VALUES (?, ?, ?)"
+    ).run("cms", JSON.stringify(getDefaultCms()), now);
+  }
+
+  // Seed offers
+  const offerCount = (
+    db.prepare("SELECT COUNT(*) as count FROM offers").get() as {
+      count: number;
+    }
+  ).count;
+  if (offerCount === 0) {
+    const stmt = db.prepare(`
+      INSERT INTO offers (id, badge, title, highlight, description, order_type, active, position)
+      VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+    `);
+    SITE.offers.forEach((o, i) => {
+      stmt.run(o.id, o.badge, o.title, o.highlight, o.description, o.orderType, i + 1);
+    });
+  }
+
+  // Seed reviews
+  const reviewCount = (
+    db.prepare("SELECT COUNT(*) as count FROM reviews").get() as {
+      count: number;
+    }
+  ).count;
+  if (reviewCount === 0) {
+    const stmt = db.prepare(`
+      INSERT INTO reviews (id, name, role, rating, quote, active, position)
+      VALUES (?, ?, ?, ?, ?, 1, ?)
+    `);
+    SITE.reviews.forEach((r, i) => {
+      stmt.run(r.id, r.name, r.role, r.rating, r.quote, i + 1);
+    });
+  }
+
+  // Seed gallery
+  const galleryCount = (
+    db.prepare("SELECT COUNT(*) as count FROM gallery").get() as {
+      count: number;
+    }
+  ).count;
+  if (galleryCount === 0) {
+    const stmt = db.prepare(`
+      INSERT INTO gallery (id, src, alt, caption, category, position)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+    SITE.gallery.forEach((g, i) => {
+      stmt.run(`gallery-${i + 1}`, g.src, g.alt, g.caption, g.category, i + 1);
+    });
+  }
+}
+
+declare global {
+  var __ruchiDb: DatabaseSync | undefined;
+}
+
+export function getDb(): DatabaseSync {
+  if (globalThis.__ruchiDb) return globalThis.__ruchiDb;
+
+  fs.mkdirSync(DB_DIR, { recursive: true });
+  const db = new DatabaseSync(DB_PATH);
+  initSchema(db);
+  seedIfNeeded(db);
+  globalThis.__ruchiDb = db;
+  return db;
+}
+
+export function safeJsonParse<T>(raw: string, fallback: T): T {
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}

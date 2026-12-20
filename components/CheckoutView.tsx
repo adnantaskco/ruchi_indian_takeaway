@@ -26,10 +26,11 @@ import {
 } from "lucide-react";
 import { formatPrice, isPostcodeEligible } from "@/lib/menu";
 import { SITE } from "@/lib/site-data";
-import type { CartItem, OrderType } from "@/lib/types";
 import { useAuth } from "./AuthContext";
 import { useCart } from "./CartContext";
+import { useStoreData } from "./StoreDataContext";
 import { useUI } from "./UIContext";
+import type { OrderRecord } from "@/lib/site-types";
 
 type PaymentMethod = "cash" | "card";
 
@@ -48,27 +49,9 @@ const TIME_SLOTS = [
   "22:30",
 ] as const;
 
-interface SubmittedOrder {
-  reference: string;
-  orderType: OrderType;
-  paymentMethod: PaymentMethod;
-  requestedTime: string;
-  customerName: string;
-  phone: string;
-  email: string;
-  addressLine: string;
-  postcode: string;
-  notes: string;
-  freeBhajiRequested: boolean;
-  items: CartItem[];
-  subtotal: number;
-  collectionDiscount: number;
-  total: number;
-}
-
 export function CheckoutView() {
-  const { user, isAuthenticated, saveOrder } = useAuth();
-  const [submittedOrder, setSubmittedOrder] = useState<SubmittedOrder | null>(
+  const { user, isAuthenticated, placeOrder } = useAuth();
+  const [submittedOrder, setSubmittedOrder] = useState<OrderRecord | null>(
     null
   );
 
@@ -77,7 +60,7 @@ export function CheckoutView() {
       key={user?.id ?? "guest"}
       user={user}
       isAuthenticated={isAuthenticated}
-      saveOrder={saveOrder}
+      placeOrder={placeOrder}
       submittedOrder={submittedOrder}
       setSubmittedOrder={setSubmittedOrder}
     />
@@ -87,16 +70,17 @@ export function CheckoutView() {
 function CheckoutViewInner({
   user,
   isAuthenticated,
-  saveOrder,
+  placeOrder,
   submittedOrder,
   setSubmittedOrder,
 }: {
   user: ReturnType<typeof useAuth>["user"];
   isAuthenticated: boolean;
-  saveOrder: ReturnType<typeof useAuth>["saveOrder"];
-  submittedOrder: SubmittedOrder | null;
-  setSubmittedOrder: (order: SubmittedOrder | null) => void;
+  placeOrder: ReturnType<typeof useAuth>["placeOrder"];
+  submittedOrder: OrderRecord | null;
+  setSubmittedOrder: (order: OrderRecord | null) => void;
 }) {
+  const { settings } = useStoreData();
   const {
     items,
     orderType,
@@ -125,14 +109,15 @@ function CheckoutViewInner({
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
   const [requestFreeBhajis, setRequestFreeBhajis] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
 
   const effectivePostcode = postcode || user?.postcode || "";
   const postcodeStatus = isPostcodeEligible(
     effectivePostcode,
-    SITE.ordering.deliveryPostcodes
+    settings.deliveryPostcodes
   );
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!isAuthenticated) {
       setErrors({
@@ -162,12 +147,13 @@ function CheckoutViewInner({
       if (!effectivePostcode.trim()) {
         nextErrors.postcode = "Please enter your delivery postcode.";
       } else if (!postcodeStatus.valid) {
-        nextErrors.postcode =
-          "We deliver to DN1–DN6 & DN11. Please switch to Collection.";
+        nextErrors.postcode = `We deliver to ${settings.deliveryPostcodes.join(
+          ", "
+        )}. Please switch to Collection.`;
       }
       if (!meetsDeliveryMinimum) {
         nextErrors.minimum = `Minimum spend for delivery is ${formatPrice(
-          SITE.ordering.minDeliveryOrder
+          settings.minDeliveryOrder
         )}.`;
       }
     }
@@ -175,28 +161,57 @@ function CheckoutViewInner({
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const code = `RUC-${Math.floor(100000 + Math.random() * 900000)}`;
-    const orderPayload: SubmittedOrder = {
-      reference: code,
-      orderType,
-      paymentMethod,
-      requestedTime,
-      customerName: customerName.trim(),
-      phone: phone.trim(),
-      email: email.trim(),
-      addressLine: addressLine.trim(),
-      postcode: effectivePostcode.trim().toUpperCase(),
-      notes: notes.trim(),
-      freeBhajiRequested: qualifiesForFreeBhajis && requestFreeBhajis,
-      items: [...items],
-      subtotal,
-      collectionDiscount,
-      total,
-    };
-    saveOrder(orderPayload);
-    setSubmittedOrder(orderPayload);
-    clearCart();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setSubmitting(true);
+    try {
+      const result = await placeOrder({
+        orderType,
+        paymentMethod,
+        requestedTime,
+        customerName: customerName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        addressLine: addressLine.trim(),
+        postcode: effectivePostcode.trim().toUpperCase(),
+        notes: notes.trim(),
+        freeBhajiRequested: qualifiesForFreeBhajis && requestFreeBhajis,
+        items,
+      });
+
+      if (!result.ok || !result.order) {
+        setErrors({ submit: result.error ?? "Unable to place order." });
+        return;
+      }
+
+      // If Card selected and Stripe is configured on server, redirect to Stripe Checkout
+      if (paymentMethod === "card") {
+        try {
+          const stripeRes = await fetch("/api/checkout/stripe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId: result.order.id }),
+          });
+          if (stripeRes.ok) {
+            const stripeData = (await stripeRes.json()) as {
+              configured?: boolean;
+              url?: string;
+            };
+            if (stripeData.configured && stripeData.url) {
+              clearCart();
+              window.location.href = stripeData.url;
+              return;
+            }
+          }
+        } catch {
+          // Fall back cleanly to local confirmation if Stripe isn't configured
+        }
+      }
+
+      setSubmittedOrder(result.order);
+      clearCart();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (submittedOrder) {
@@ -695,7 +710,7 @@ function CheckoutViewInner({
                           setErrors((prev) => ({ ...prev, addressLine: "" }));
                         }
                       }}
-                      placeholder="e.g. 12 High Street, Belle Vue"
+                      placeholder="e.g. 303-305 Squires Gate Lane"
                       className="w-full rounded-xl border border-sand bg-card px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-saffron"
                     />
                     {errors.addressLine && (
@@ -712,7 +727,7 @@ function CheckoutViewInner({
                       </label>
                       <input
                         type="text"
-                        value="Doncaster"
+                        value="Blackpool"
                         readOnly
                         className="w-full rounded-xl border border-sand bg-parchment/70 px-4 py-3 text-sm text-ink/80"
                       />
@@ -722,7 +737,7 @@ function CheckoutViewInner({
                         htmlFor="checkout-postcode"
                         className="text-xs font-semibold uppercase tracking-wider text-muted"
                       >
-                        Postcode * (DN1–DN6, DN11)
+                        Postcode * (FY4)
                       </label>
                       <input
                         id="checkout-postcode"
@@ -734,7 +749,7 @@ function CheckoutViewInner({
                             setErrors((prev) => ({ ...prev, postcode: "" }));
                           }
                         }}
-                        placeholder="e.g. DN4 5EQ"
+                        placeholder="e.g. FY4 3RG"
                         className="w-full rounded-xl border border-sand bg-card px-4 py-3 text-sm text-ink uppercase focus:outline-none focus:ring-2 focus:ring-saffron"
                       />
                       {effectivePostcode.trim().length >= 3 && !errors.postcode && (
@@ -747,7 +762,7 @@ function CheckoutViewInner({
                         >
                           {postcodeStatus.valid
                             ? `Eligible area (${postcodeStatus.prefix}) — £${SITE.ordering.deliveryChargePerMile}/mile charge`
-                            : "Outside listed delivery postcodes (DN1–DN6 & DN11)."}
+                            : "Outside listed delivery postcode (FY4)."}
                         </p>
                       )}
                       {errors.postcode && (
@@ -1049,12 +1064,21 @@ function CheckoutViewInner({
                   </p>
                 )}
 
+                {errors.submit && (
+                  <p className="text-xs font-medium text-crimson-bright bg-crimson/15 border border-crimson/40 rounded-xl px-3.5 py-2">
+                    {errors.submit}
+                  </p>
+                )}
+
                 {isAuthenticated ? (
                   <button
                     type="submit"
-                    className="w-full rounded-full bg-saffron text-obsidian py-3.5 text-sm font-semibold hover:bg-saffron-light transition-colors shadow-[0_12px_28px_rgba(212,150,58,0.28)] cursor-pointer"
+                    disabled={submitting}
+                    className="w-full rounded-full bg-saffron text-obsidian py-3.5 text-sm font-semibold hover:bg-saffron-light transition-colors shadow-[0_12px_28px_rgba(212,150,58,0.28)] disabled:opacity-60 cursor-pointer"
                   >
-                    Place Preview Order · {formatPrice(total)}
+                    {submitting
+                      ? "Submitting Order..."
+                      : `Place Order · ${formatPrice(total)}`}
                   </button>
                 ) : (
                   <Link

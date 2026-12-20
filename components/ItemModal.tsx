@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
-import { MODIFIER_GROUPS, formatPrice } from "@/lib/menu";
-import type { MenuItem, SelectedModifier } from "@/lib/types";
+import { formatPrice } from "@/lib/menu";
+import type { MenuItem, ModifierGroup, SelectedModifier } from "@/lib/types";
 import { useCart } from "./CartContext";
+import { useStoreData } from "./StoreDataContext";
 
 interface ItemModalProps {
   item: MenuItem | null;
@@ -26,10 +27,13 @@ export function ItemModal({ item, onClose }: ItemModalProps) {
   return <ItemModalContent key={item.id} item={item} onClose={onClose} />;
 }
 
-function getInitialModifiers(item: MenuItem): Record<string, string> {
+function getInitialModifiers(
+  item: MenuItem,
+  modifierGroups: Record<string, ModifierGroup>
+): Record<string, string> {
   const initialMods: Record<string, string> = {};
   for (const groupId of item.modifierGroupIds) {
-    const grp = MODIFIER_GROUPS[groupId];
+    const grp = modifierGroups[groupId];
     if (grp && grp.minSelection > 0 && grp.options[0]) {
       initialMods[groupId] = grp.options[0].id;
     }
@@ -45,12 +49,13 @@ function ItemModalContent({
   onClose: () => void;
 }) {
   const { addItem } = useCart();
+  const { modifierGroups } = useStoreData();
   const [selectedSubitemId, setSelectedSubitemId] = useState<string>(
     () => item.subitems[0]?.id ?? ""
   );
   const [selectedModifiers, setSelectedModifiers] = useState<
     Record<string, string>
-  >(() => getInitialModifiers(item));
+  >(() => getInitialModifiers(item, modifierGroups));
 
   const activeSubitem = item.subitems.find((s) => s.id === selectedSubitemId);
   const basePrice = activeSubitem ? activeSubitem.price : item.price;
@@ -58,7 +63,7 @@ function ItemModalContent({
   const chosenMods: SelectedModifier[] = [];
   let extraPrice = 0;
   for (const groupId of item.modifierGroupIds) {
-    const grp = MODIFIER_GROUPS[groupId];
+    const grp = modifierGroups[groupId];
     const optId = selectedModifiers[groupId];
     const opt = grp?.options.find((o) => o.id === optId);
     if (grp && opt) {
@@ -75,7 +80,7 @@ function ItemModalContent({
 
   const totalUnitPrice = Number((basePrice + extraPrice).toFixed(2));
   const missingRequired = item.modifierGroupIds.some((gid) => {
-    const grp = MODIFIER_GROUPS[gid];
+    const grp = modifierGroups[gid];
     return grp && grp.minSelection > 0 && !selectedModifiers[gid];
   });
 
@@ -177,7 +182,7 @@ function ItemModalContent({
           )}
 
           {item.modifierGroupIds.map((groupId) => {
-            const group = MODIFIER_GROUPS[groupId];
+            const group = modifierGroups[groupId];
             if (!group) return null;
             const currentOpt = selectedModifiers[groupId] ?? "";
             return (

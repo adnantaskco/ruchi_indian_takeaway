@@ -7,7 +7,7 @@ import { TOTAL_MENU_ITEMS } from "@/lib/menu";
 
 export const metadata: Metadata = {
   title: "Full Menu",
-  description: `Browse all ${TOTAL_MENU_ITEMS}+ British Bangladeshi & Indian dishes at Ruchi Indian Takeaway Doncaster — starters, tandoori chargrill, chef's specials, biryanis, sides, naans and set meals.`,
+  description: `Browse all ${TOTAL_MENU_ITEMS}+ British Bangladeshi & Indian dishes at Ruchi Blackpool — starters, tandoori chargrill, chef's specials, biryanis, sides, naans and set meals.`,
 };
 
 function MenuFallback() {

@@ -9,7 +9,7 @@ import { SITE } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "Offers & Set Meals",
   description:
-    "Enjoy 10% off collection orders over £20, free onion bhajis over £35 (on request), and value set meals for 1 to 4 at Ruchi Indian Takeaway Doncaster.",
+    "Enjoy 10% off collection orders over £20, free onion bhajis over £35 (on request), and value set meals for 1 to 4 at Ruchi Blackpool.",
 };
 
 export default function OffersPage() {
@@ -18,7 +18,7 @@ export default function OffersPage() {
       <PageHeader
         eyebrow="Direct Takeaway Deals"
         title="Offers & Set Meals"
-        description="Save more when ordering direct with Ruchi Indian Takeaway in Belle Vue, Doncaster — including automatic collection savings and complete family bundles."
+        description="Save more when ordering direct with Ruchi Blackpool on Squires Gate Lane — including automatic collection savings and complete family bundles."
         breadcrumb="Offers"
       />
       <OffersBanner />
@@ -45,7 +45,7 @@ export default function OffersPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-saffron-light shrink-0" />
-                  Minimum delivery spend is £10 across DN1–DN6 &amp; DN11.
+                  Minimum delivery spend is £10 in our FY4 delivery area.
                 </li>
               </ul>
             </div>

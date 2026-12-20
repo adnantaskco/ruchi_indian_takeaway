@@ -47,7 +47,7 @@ export function isPostcodeEligible(
     return { valid: false, normalized: "", prefix: null };
   }
   const compact = normalized.replace(/\s+/g, "");
-  // Match full postcode outward code (e.g. DN4 from "DN45EQ") or bare prefix (e.g. "DN4" / "DN11")
+  // Match full postcode outward code (e.g. FY4 from "FY43RG") or bare prefix (e.g. "FY4")
   const match = compact.match(/^([A-Z]{1,2}\d{1,2})(?:\d[A-Z]{2})?$/);
   if (match) {
     const outward = match[1];
@@ -56,7 +56,7 @@ export function isPostcodeEligible(
     }
     return { valid: false, normalized, prefix: outward };
   }
-  // Allow checking partial bare prefixes like "DN4 5"
+  // Allow checking partial bare prefixes like "FY4 3"
   const firstToken = normalized.split(" ")[0];
   if (allowedPrefixes.includes(firstToken)) {
     return { valid: true, normalized, prefix: firstToken };

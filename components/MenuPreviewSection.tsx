@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Plus, SlidersHorizontal, Sparkles } from "lucide-react";
-import { MENU_CATEGORIES, TOTAL_MENU_ITEMS, getDisplayPrice } from "@/lib/menu";
+import { getDisplayPrice } from "@/lib/menu";
 import type { MenuItem } from "@/lib/types";
 import { useCart } from "./CartContext";
+import { useStoreData } from "./StoreDataContext";
 import { ItemModal } from "./ItemModal";
 
 const TAB_SLUGS = [
@@ -17,11 +18,12 @@ const TAB_SLUGS = [
 
 export function MenuPreviewSection() {
   const { addItem } = useCart();
+  const { categories, totalMenuItems } = useStoreData();
   const [selectedSlug, setSelectedSlug] = useState<string>(TAB_SLUGS[0]);
   const [modalItem, setModalItem] = useState<MenuItem | null>(null);
 
   const previewCategories = TAB_SLUGS.map((slug) =>
-    MENU_CATEGORIES.find((c) => c.slug === slug)
+    categories.find((c) => c.slug === slug)
   ).filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   const activeCategory =
@@ -56,14 +58,14 @@ export function MenuPreviewSection() {
             </h2>
             <p className="text-sm sm:text-base text-muted mt-3">
               Add straight to your order bag from our signature highlights, or
-              explore all {TOTAL_MENU_ITEMS}+ regional recipes on the full menu.
+              explore all {totalMenuItems}+ regional recipes on the full menu.
             </p>
           </div>
           <Link
             href="/menu"
             className="group inline-flex items-center justify-center gap-2 rounded-full bg-obsidian text-cream px-7 py-3 text-sm font-semibold hover:bg-crimson transition-colors shrink-0 border border-saffron/30"
           >
-            View All {TOTAL_MENU_ITEMS}+ Dishes
+            View All {totalMenuItems}+ Dishes
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
@@ -156,7 +158,7 @@ export function MenuPreviewSection() {
           <span className="text-xs font-medium text-muted mr-1">
             More categories:
           </span>
-          {MENU_CATEGORIES.filter(
+          {categories.filter(
             (c) => !TAB_SLUGS.includes(c.slug as (typeof TAB_SLUGS)[number])
           ).map((cat) => (
             <Link

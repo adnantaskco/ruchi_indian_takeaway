@@ -4,218 +4,23 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useSyncExternalStore,
+  useState,
   type ReactNode,
 } from "react";
+import type { OrderRecord, ServerUser } from "@/lib/site-types";
 import type { CartItem, OrderType } from "@/lib/types";
-
-export interface AuthUser {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  addressLine: string;
-  postcode: string;
-  createdAt: string;
-}
-
-interface StoredAccount extends AuthUser {
-  passwordHash: string;
-}
-
-export interface SavedOrder {
-  reference: string;
-  userId: string;
-  createdAt: string;
-  orderType: OrderType;
-  paymentMethod: "cash" | "card";
-  requestedTime: string;
-  customerName: string;
-  phone: string;
-  email: string;
-  addressLine: string;
-  postcode: string;
-  notes: string;
-  freeBhajiRequested: boolean;
-  items: CartItem[];
-  subtotal: number;
-  collectionDiscount: number;
-  total: number;
-  status: string;
-}
-
-interface AuthSnapshot {
-  user: AuthUser | null;
-  orders: SavedOrder[];
-}
-
-const ACCOUNTS_KEY = "ruchi-auth-accounts-v1";
-const SESSION_KEY = "ruchi-auth-session-v1";
-const ORDERS_KEY = "ruchi-auth-orders-v1";
-
-// Demo-only deterministic string hash for browser preview accounts (not cryptographic security).
-function demoHash(input: string): string {
-  const salted = `ruchi-preview:${input}`;
-  let h1 = 0xdeadbeef ^ salted.length;
-  let h2 = 0x41c6ce57 ^ salted.length;
-  for (let i = 0; i < salted.length; i++) {
-    const ch = salted.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
-  h1 =
-    Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^
-    Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 =
-    Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^
-    Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
-}
 
 export const DEMO_CREDENTIALS = {
   email: "demo@ruchionline.co.uk",
   password: "ruchi123",
 } as const;
 
-const DEMO_ACCOUNT: StoredAccount = {
-  id: "demo-user-ruchi",
-  name: "Polly Davies",
-  email: DEMO_CREDENTIALS.email,
-  phone: "01302 555 019",
-  addressLine: "14 Belle Vue Way",
-  postcode: "DN4 5EQ",
-  createdAt: "2026-01-15T18:00:00.000Z",
-  passwordHash: demoHash(DEMO_CREDENTIALS.password),
-};
-
-const EMPTY_SNAPSHOT: AuthSnapshot = {
-  user: null,
-  orders: [],
-};
-
-let cachedKey = "";
-let cachedSnapshot: AuthSnapshot = EMPTY_SNAPSHOT;
-const listeners = new Set<() => void>();
-
-function emitChange() {
-  cachedKey = "";
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-function readAccounts(): StoredAccount[] {
-  try {
-    const raw = window.localStorage.getItem(ACCOUNTS_KEY);
-    if (!raw) return [DEMO_ACCOUNT];
-    const parsed = JSON.parse(raw) as StoredAccount[];
-    if (!Array.isArray(parsed) || parsed.length === 0) return [DEMO_ACCOUNT];
-    const hasDemo = parsed.some((a) => a.email === DEMO_ACCOUNT.email);
-    return hasDemo ? parsed : [DEMO_ACCOUNT, ...parsed];
-  } catch {
-    return [DEMO_ACCOUNT];
-  }
-}
-
-function writeAccounts(accounts: StoredAccount[]) {
-  try {
-    window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function readOrders(): SavedOrder[] {
-  try {
-    const raw = window.localStorage.getItem(ORDERS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as SavedOrder[];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeOrders(orders: SavedOrder[]) {
-  try {
-    window.localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function stripPassword(account: StoredAccount): AuthUser {
-  return {
-    id: account.id,
-    name: account.name,
-    email: account.email,
-    phone: account.phone,
-    addressLine: account.addressLine,
-    postcode: account.postcode,
-    createdAt: account.createdAt,
-  };
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (
-      e.key === SESSION_KEY ||
-      e.key === ACCOUNTS_KEY ||
-      e.key === ORDERS_KEY
-    ) {
-      cachedKey = "";
-      listener();
-    }
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-function getSnapshot(): AuthSnapshot {
-  try {
-    const sessionRaw = window.localStorage.getItem(SESSION_KEY) ?? "";
-    const accountsRaw = window.localStorage.getItem(ACCOUNTS_KEY) ?? "";
-    const ordersRaw = window.localStorage.getItem(ORDERS_KEY) ?? "";
-    const composite = `${sessionRaw}||${accountsRaw}||${ordersRaw}`;
-    if (composite === cachedKey) return cachedSnapshot;
-    cachedKey = composite;
-
-    if (!sessionRaw) {
-      cachedSnapshot = EMPTY_SNAPSHOT;
-      return cachedSnapshot;
-    }
-
-    const sessionId = sessionRaw;
-    const accounts = readAccounts();
-    const matched = accounts.find((a) => a.id === sessionId);
-    if (!matched) {
-      cachedSnapshot = EMPTY_SNAPSHOT;
-      return cachedSnapshot;
-    }
-
-    const orders = readOrders().filter((o) => o.userId === matched.id);
-    cachedSnapshot = {
-      user: stripPassword(matched),
-      orders,
-    };
-    return cachedSnapshot;
-  } catch {
-    return EMPTY_SNAPSHOT;
-  }
-}
-
-function getServerSnapshot(): AuthSnapshot {
-  return EMPTY_SNAPSHOT;
-}
-
 interface AuthResult {
   ok: boolean;
   error?: string;
+  user?: ServerUser;
 }
 
 interface RegisterInput {
@@ -234,158 +39,230 @@ interface ProfileUpdate {
   postcode: string;
 }
 
+export interface PlaceOrderInput {
+  orderType: OrderType;
+  paymentMethod: "cash" | "card";
+  requestedTime: string;
+  customerName: string;
+  phone: string;
+  email: string;
+  addressLine: string;
+  postcode: string;
+  notes: string;
+  freeBhajiRequested: boolean;
+  items: CartItem[];
+}
+
 interface AuthContextValue {
-  user: AuthUser | null;
-  orders: SavedOrder[];
+  user: ServerUser | null;
+  orders: OrderRecord[];
+  loading: boolean;
   isAuthenticated: boolean;
-  signIn: (email: string, password: string) => AuthResult;
-  register: (input: RegisterInput) => AuthResult;
-  updateProfile: (input: ProfileUpdate) => AuthResult;
-  signOut: () => void;
-  saveOrder: (order: Omit<SavedOrder, "userId" | "createdAt" | "status">) => SavedOrder | null;
+  isAdmin: boolean;
+  isStaff: boolean;
+  signIn: (email: string, password: string) => Promise<AuthResult>;
+  register: (input: RegisterInput) => Promise<AuthResult>;
+  updateProfile: (input: ProfileUpdate) => Promise<AuthResult>;
+  signOut: () => Promise<void>;
+  refreshOrders: () => Promise<void>;
+  placeOrder: (
+    input: PlaceOrderInput
+  ) => Promise<{ ok: boolean; order?: OrderRecord; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const snapshot = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot
+  const [user, setUser] = useState<ServerUser | null>(null);
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const refreshOrders = useCallback(async () => {
+    try {
+      const res = await fetch("/api/orders/mine", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as { orders: OrderRecord[] };
+        setOrders(Array.isArray(data.orders) ? data.orders : []);
+      } else {
+        setOrders([]);
+      }
+    } catch {
+      setOrders([]);
+    }
+  }, []);
+
+  const refreshSession = useCallback(async () => {
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as { user: ServerUser | null };
+        setUser(data.user ?? null);
+        if (data.user) {
+          await refreshOrders();
+        } else {
+          setOrders([]);
+        }
+      }
+    } catch {
+      setUser(null);
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [refreshOrders]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      void refreshSession();
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [refreshSession]);
+
+  const signIn = useCallback(
+    async (email: string, password: string): Promise<AuthResult> => {
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = (await res.json()) as {
+          user?: ServerUser;
+          error?: string;
+        };
+        if (!res.ok || !data.user) {
+          return { ok: false, error: data.error ?? "Unable to sign in." };
+        }
+        setUser(data.user);
+        await refreshOrders();
+        return { ok: true, user: data.user };
+      } catch {
+        return { ok: false, error: "Network error while signing in." };
+      }
+    },
+    [refreshOrders]
   );
 
-  const signIn = useCallback((email: string, password: string): AuthResult => {
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail || !password) {
-      return { ok: false, error: "Please enter both email and password." };
-    }
-    const accounts = readAccounts();
-    const found = accounts.find((a) => a.email === normalizedEmail);
-    if (!found || found.passwordHash !== demoHash(password)) {
-      return {
-        ok: false,
-        error: "Invalid email or password. Try the demo account or create one.",
-      };
-    }
+  const register = useCallback(
+    async (input: RegisterInput): Promise<AuthResult> => {
+      try {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        });
+        const data = (await res.json()) as {
+          user?: ServerUser;
+          error?: string;
+        };
+        if (!res.ok || !data.user) {
+          return {
+            ok: false,
+            error: data.error ?? "Unable to create account.",
+          };
+        }
+        setUser(data.user);
+        setOrders([]);
+        return { ok: true, user: data.user };
+      } catch {
+        return { ok: false, error: "Network error while registering." };
+      }
+    },
+    []
+  );
+
+  const updateProfile = useCallback(
+    async (input: ProfileUpdate): Promise<AuthResult> => {
+      try {
+        const res = await fetch("/api/auth/profile", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        });
+        const data = (await res.json()) as {
+          user?: ServerUser;
+          error?: string;
+        };
+        if (!res.ok || !data.user) {
+          return {
+            ok: false,
+            error: data.error ?? "Unable to update profile.",
+          };
+        }
+        setUser(data.user);
+        return { ok: true, user: data.user };
+      } catch {
+        return { ok: false, error: "Network error while saving profile." };
+      }
+    },
+    []
+  );
+
+  const signOut = useCallback(async () => {
     try {
-      window.localStorage.setItem(SESSION_KEY, found.id);
+      await fetch("/api/auth/logout", { method: "POST" });
     } catch {
-      return { ok: false, error: "Unable to save session in browser storage." };
+      // ignore
     }
-    emitChange();
-    return { ok: true };
+    setUser(null);
+    setOrders([]);
   }, []);
 
-  const register = useCallback((input: RegisterInput): AuthResult => {
-    const name = input.name.trim();
-    const email = input.email.trim().toLowerCase();
-    const phone = input.phone.trim();
-    const password = input.password;
-
-    if (!name) return { ok: false, error: "Please enter your full name." };
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return { ok: false, error: "Please enter a valid email address." };
-    }
-    if (!phone || phone.replace(/\D/g, "").length < 7) {
-      return { ok: false, error: "Please enter a valid phone number." };
-    }
-    if (password.length < 6) {
-      return { ok: false, error: "Password must be at least 6 characters." };
-    }
-
-    const accounts = readAccounts();
-    if (accounts.some((a) => a.email === email)) {
-      return {
-        ok: false,
-        error: "An account with this email already exists. Please sign in.",
-      };
-    }
-
-    const newAccount: StoredAccount = {
-      id: `user-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
-      name,
-      email,
-      phone,
-      addressLine: (input.addressLine ?? "").trim(),
-      postcode: (input.postcode ?? "").trim().toUpperCase(),
-      createdAt: new Date().toISOString(),
-      passwordHash: demoHash(password),
-    };
-
-    writeAccounts([newAccount, ...accounts]);
-    try {
-      window.localStorage.setItem(SESSION_KEY, newAccount.id);
-    } catch {
-      return { ok: false, error: "Unable to save session in browser storage." };
-    }
-    emitChange();
-    return { ok: true };
-  }, []);
-
-  const updateProfile = useCallback((input: ProfileUpdate): AuthResult => {
-    const currentId = window.localStorage.getItem(SESSION_KEY);
-    if (!currentId) return { ok: false, error: "Not signed in." };
-
-    const accounts = readAccounts();
-    const idx = accounts.findIndex((a) => a.id === currentId);
-    if (idx === -1) return { ok: false, error: "Account not found." };
-
-    const updated: StoredAccount = {
-      ...accounts[idx],
-      name: input.name.trim() || accounts[idx].name,
-      phone: input.phone.trim(),
-      addressLine: input.addressLine.trim(),
-      postcode: input.postcode.trim().toUpperCase(),
-    };
-    const nextAccounts = [...accounts];
-    nextAccounts[idx] = updated;
-    writeAccounts(nextAccounts);
-    emitChange();
-    return { ok: true };
-  }, []);
-
-  const signOut = useCallback(() => {
-    try {
-      window.localStorage.removeItem(SESSION_KEY);
-    } catch {
-      // Ignore
-    }
-    emitChange();
-  }, []);
-
-  const saveOrder = useCallback(
-    (
-      order: Omit<SavedOrder, "userId" | "createdAt" | "status">
-    ): SavedOrder | null => {
-      const currentId = window.localStorage.getItem(SESSION_KEY);
-      if (!currentId) return null;
-
-      const saved: SavedOrder = {
-        ...order,
-        userId: currentId,
-        createdAt: new Date().toISOString(),
-        status: "Confirmed (Preview)",
-      };
-      const existing = readOrders();
-      writeOrders([saved, ...existing]);
-      emitChange();
-      return saved;
+  const placeOrder = useCallback(
+    async (
+      input: PlaceOrderInput
+    ): Promise<{ ok: boolean; order?: OrderRecord; error?: string }> => {
+      try {
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        });
+        const data = (await res.json()) as {
+          order?: OrderRecord;
+          error?: string;
+        };
+        if (!res.ok || !data.order) {
+          return {
+            ok: false,
+            error: data.error ?? "Unable to submit order.",
+          };
+        }
+        setOrders((prev) => [data.order!, ...prev]);
+        return { ok: true, order: data.order };
+      } catch {
+        return { ok: false, error: "Network error while placing order." };
+      }
     },
     []
   );
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      user: snapshot.user,
-      orders: snapshot.orders,
-      isAuthenticated: Boolean(snapshot.user),
+      user,
+      orders,
+      loading,
+      isAuthenticated: Boolean(user),
+      isAdmin: user?.role === "ADMIN",
+      isStaff: user?.role === "ADMIN" || user?.role === "STAFF",
       signIn,
       register,
       updateProfile,
       signOut,
-      saveOrder,
+      refreshOrders,
+      placeOrder,
     }),
-    [snapshot, signIn, register, updateProfile, signOut, saveOrder]
+    [
+      user,
+      orders,
+      loading,
+      signIn,
+      register,
+      updateProfile,
+      signOut,
+      refreshOrders,
+      placeOrder,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

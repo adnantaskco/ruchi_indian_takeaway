@@ -3,23 +3,19 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AlertCircle, Plus, Search, SlidersHorizontal, X } from "lucide-react";
-import {
-  MENU_CATEGORIES,
-  TOTAL_MENU_ITEMS,
-  getCategoryBySlug,
-  getDisplayPrice,
-} from "@/lib/menu";
-import { SITE } from "@/lib/site-data";
+import { getDisplayPrice } from "@/lib/menu";
 import type { MenuItem } from "@/lib/types";
 import { useCart } from "./CartContext";
+import { useStoreData } from "./StoreDataContext";
 import { useUI } from "./UIContext";
 import { ItemModal } from "./ItemModal";
 
 export function MenuSection() {
   const searchParams = useSearchParams();
+  const { categories, totalMenuItems, cms } = useStoreData();
   const initialSlug = searchParams.get("category") ?? "all";
   const resolvedInitial =
-    initialSlug === "all" || getCategoryBySlug(initialSlug)
+    initialSlug === "all" || categories.some((c) => c.slug === initialSlug)
       ? initialSlug
       : "all";
 
@@ -33,7 +29,7 @@ export function MenuSection() {
 
   const visibleCategories = useMemo(() => {
     if (normalizedQuery) {
-      return MENU_CATEGORIES.map((cat) => ({
+      return categories.map((cat) => ({
         ...cat,
         items: cat.items.filter(
           (item) =>
@@ -48,11 +44,11 @@ export function MenuSection() {
     }
 
     if (activeCategory === "all") {
-      return MENU_CATEGORIES;
+      return categories;
     }
 
-    return MENU_CATEGORIES.filter((c) => c.slug === activeCategory);
-  }, [activeCategory, normalizedQuery]);
+    return categories.filter((c) => c.slug === activeCategory);
+  }, [activeCategory, normalizedQuery, categories]);
 
   const totalMatches = useMemo(
     () => visibleCategories.reduce((sum, c) => sum + c.items.length, 0),
@@ -80,7 +76,7 @@ export function MenuSection() {
         {/* Search & Allergy bar */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-6">
           <p className="text-sm text-muted max-w-xl leading-relaxed">
-            {SITE.story.menuIntro}
+            {cms.menuIntro}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
@@ -131,9 +127,9 @@ export function MenuSection() {
                   : "bg-card text-ink/80 border border-sand hover:border-saffron/60"
               }`}
             >
-              All ({TOTAL_MENU_ITEMS})
+              All ({totalMenuItems})
             </button>
-            {MENU_CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const active = !normalizedQuery && activeCategory === cat.slug;
               return (
                 <button

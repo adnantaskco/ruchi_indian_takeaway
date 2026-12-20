@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { AlertTriangle, Phone, X } from "lucide-react";
-import { SITE } from "@/lib/site-data";
+import { useStoreData } from "./StoreDataContext";
 
 interface AllergyModalProps {
   open: boolean;
@@ -10,6 +10,7 @@ interface AllergyModalProps {
 }
 
 export function AllergyModal({ open, onClose }: AllergyModalProps) {
+  const { settings } = useStoreData();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -56,24 +57,24 @@ export function AllergyModal({ open, onClose }: AllergyModalProps) {
         </div>
 
         <p className="text-sm leading-relaxed text-ink/85 mb-6">
-          {SITE.allergyNotice}
+          {settings.allergyNotice}
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3">
           <a
-            href={SITE.phoneHref}
+            href={`tel:${settings.phone.replace(/\s+/g, "")}`}
             className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-obsidian text-cream py-3 text-sm font-semibold hover:bg-crimson transition-colors"
           >
             <Phone className="h-4 w-4" />
-            Call {SITE.phone}
+            {settings.phone}
           </a>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full border border-sand px-6 py-3 text-sm font-medium text-ink hover:bg-parchment transition-colors cursor-pointer"
+          <a
+            href={`tel:${settings.phoneSecondary.replace(/\s+/g, "")}`}
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-sand py-3 text-sm font-semibold text-ink hover:border-saffron transition-colors"
           >
-            Got it
-          </button>
+            <Phone className="h-4 w-4 text-saffron-dark" />
+            {settings.phoneSecondary}
+          </a>
         </div>
       </div>
     </div>

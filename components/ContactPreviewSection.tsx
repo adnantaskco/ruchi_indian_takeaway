@@ -13,13 +13,18 @@ export function ContactPreviewSection() {
                 Visit or Call Us
               </p>
               <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-ink">
-                Belle Vue, Doncaster
+                Squires Gate Lane, Blackpool
               </h2>
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-x-8 gap-y-3 pt-2 text-sm text-ink/85">
-                <span className="inline-flex items-center gap-2">
+                <a
+                  href={SITE.maps.shareUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 hover:text-crimson transition-colors"
+                >
                   <MapPin className="h-4 w-4 text-saffron-dark shrink-0" />
                   {SITE.address.full}
-                </span>
+                </a>
                 <span className="inline-flex items-center gap-2">
                   <Clock className="h-4 w-4 text-saffron-dark shrink-0" />
                   {SITE.hours.label}
@@ -41,7 +46,7 @@ export function ContactPreviewSection() {
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-obsidian text-cream px-7 py-3.5 text-sm font-semibold hover:bg-crimson transition-colors"
               >
                 <Phone className="h-4 w-4 text-saffron-light" />
-                Call {SITE.phone}
+                {SITE.phone} / {SITE.phoneSecondary}
               </a>
               <Link
                 href="/contact"

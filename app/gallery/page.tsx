@@ -7,7 +7,7 @@ import { GallerySection } from "@/components/GallerySection";
 export const metadata: Metadata = {
   title: "Gallery",
   description:
-    "View real dishes from Ruchi Indian Takeaway Doncaster — inside our clay tandoor, sizzling tandoori mixed grill, lamb chop special, king prawn bhuna and fresh popadoms.",
+    "View real dishes from Ruchi Blackpool — inside our clay tandoor, sizzling tandoori mixed grill, lamb chop special, king prawn bhuna and fresh popadoms.",
 };
 
 export default function GalleryPage() {
@@ -16,7 +16,7 @@ export default function GalleryPage() {
       <PageHeader
         eyebrow="Inside Our Kitchen"
         title="Gallery"
-        description="Real photography from Ruchi Indian Takeaway in Belle Vue — filter by category and tap any photograph to open full-screen view."
+        description="Real photography from Ruchi Blackpool on Squires Gate Lane — filter by category and tap any photograph to open full-screen view."
         breadcrumb="Gallery"
       />
       <GallerySection enableFilters />

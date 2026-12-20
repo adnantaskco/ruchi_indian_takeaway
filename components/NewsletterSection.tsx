@@ -7,15 +7,28 @@ export function NewsletterSection() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "error" | "subscribed">("idle");
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const trimmed = email.trim();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setStatus("error");
       return;
     }
-    setStatus("subscribed");
-    setEmail("");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed }),
+      });
+      if (!res.ok) {
+        setStatus("error");
+        return;
+      }
+      setStatus("subscribed");
+      setEmail("");
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -46,8 +59,8 @@ export function NewsletterSection() {
                       Thanks for subscribing!
                     </p>
                     <p className="text-xs text-cream/75 mt-1">
-                      Preview mode — connect your preferred email provider to
-                      save subscribers live.
+                      You&apos;re on our list for exclusive Blackpool takeaway
+                      offers and menu updates.
                     </p>
                   </div>
                 </div>

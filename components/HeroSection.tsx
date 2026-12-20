@@ -1,10 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Clock, Flame, MapPin, Phone, Star } from "lucide-react";
-import { SITE } from "@/lib/site-data";
-import { TOTAL_MENU_ITEMS } from "@/lib/menu";
+import { useStoreData } from "./StoreDataContext";
 
 export function HeroSection() {
+  const { settings, cms, totalMenuItems } = useStoreData();
+  const primaryTel = `tel:${settings.phone.replace(/\s+/g, "")}`;
   return (
     <section
       id="home"
@@ -41,22 +44,22 @@ export function HeroSection() {
           <div className="lg:col-span-6 space-y-7">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-saffron/40 bg-saffron/12 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-saffron-light backdrop-blur-sm">
               <Flame className="h-3.5 w-3.5 text-saffron" />
-              <span>Belle Vue · Doncaster · Family Run</span>
+              <span>{cms.heroBadge}</span>
             </div>
 
             <div className="space-y-4">
               <h1 className="font-serif text-[40px] sm:text-6xl lg:text-[64px] xl:text-[72px] font-medium leading-[1.03] tracking-tight text-cream">
-                British Bangladeshi{" "}
+                {cms.heroTitle}{" "}
                 <span className="italic text-saffron-light font-normal">
-                  &amp; Indian
+                  {cms.heroTitleAccent}
                 </span>{" "}
-                Cuisine
+                {cms.heroTitleEnd}
               </h1>
               <p className="text-lg sm:text-xl font-medium text-cream/90 tracking-wide">
-                {SITE.heroSubtitle}
+                {cms.heroSubtitle}
               </p>
               <p className="text-base leading-relaxed text-cream/70 max-w-xl">
-                {SITE.heroDescription}
+                {cms.heroDescription}
               </p>
             </div>
 
@@ -65,15 +68,15 @@ export function HeroSection() {
                 href="/menu"
                 className="group inline-flex items-center justify-center gap-2 rounded-full bg-saffron px-8 py-3.5 text-sm font-semibold text-obsidian hover:bg-saffron-light transition-all shadow-[0_14px_34px_rgba(212,150,58,0.32)]"
               >
-                Explore Menu &amp; Order
+                {cms.heroPrimaryCta}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
               <a
-                href={SITE.phoneHref}
+                href={primaryTel}
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-cream/25 bg-white/5 px-7 py-3.5 text-sm font-medium text-cream hover:border-saffron/60 hover:bg-white/10 transition-all backdrop-blur-sm"
               >
                 <Phone className="h-4 w-4 text-saffron-light" />
-                {SITE.phone}
+                {settings.phone}
               </a>
             </div>
 
@@ -81,7 +84,7 @@ export function HeroSection() {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-5 pt-7 border-t border-white/12">
               <div>
                 <p className="text-3xl font-serif font-semibold text-saffron-light leading-none">
-                  {TOTAL_MENU_ITEMS}+
+                  {totalMenuItems}+
                 </p>
                 <p className="text-[11px] uppercase tracking-[0.2em] text-cream/60 mt-1.5">
                   Fresh Dishes
@@ -89,10 +92,10 @@ export function HeroSection() {
               </div>
               <div>
                 <p className="text-3xl font-serif font-semibold text-saffron-light leading-none">
-                  10% Off
+                  {settings.collectionDiscountPercent}% Off
                 </p>
                 <p className="text-[11px] uppercase tracking-[0.2em] text-cream/60 mt-1.5">
-                  Collection £20+
+                  Collection £{settings.collectionDiscountThreshold}+
                 </p>
               </div>
               <div className="col-span-2 sm:col-span-1">
@@ -126,7 +129,7 @@ export function HeroSection() {
                 ))}
               </div>
               <span className="text-xs font-semibold text-cream">
-                Loved in Doncaster
+                Loved in Blackpool
               </span>
             </div>
 
@@ -135,7 +138,7 @@ export function HeroSection() {
               <div className="col-span-8 relative">
                 <div className="relative aspect-[640/500] w-full overflow-hidden rounded-t-[100px] sm:rounded-t-[190px] rounded-b-2xl sm:rounded-b-3xl border border-saffron/40 shadow-[0_28px_70px_rgba(0,0,0,0.6)]">
                   <Image
-                    src="/images/ruchi/gallery/1.jpg"
+                    src={cms.heroImageMain}
                     alt="Clay tandoor oven baking fresh naan bread and spiced skewers at Ruchi Indian Takeaway"
                     fill
                     sizes="(max-width: 1024px) 66vw, 35vw"
@@ -144,10 +147,15 @@ export function HeroSection() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent" />
                   <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1.5 text-cream/95 font-medium">
+                    <a
+                      href={settings.mapsShareUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-cream/95 font-medium hover:text-saffron-light transition-colors"
+                    >
                       <MapPin className="h-3.5 w-3.5 text-saffron-light" />
-                      1 St. Helens Rd, DN4 5EQ
-                    </span>
+                      {settings.addressLine1}, {settings.postcode}
+                    </a>
                   </div>
                 </div>
               </div>
@@ -156,7 +164,7 @@ export function HeroSection() {
               <div className="col-span-4 flex flex-col gap-2.5 sm:gap-4">
                 <div className="relative aspect-[640/500] overflow-hidden rounded-2xl border border-saffron/30 shadow-2xl transition-transform duration-500 hover:-translate-y-1">
                   <Image
-                    src="/images/ruchi/gallery/7.jpg"
+                    src={cms.heroImageTop}
                     alt="Sizzling tandoori mixed grill platter"
                     fill
                     sizes="(max-width: 1024px) 33vw, 18vw"
@@ -165,7 +173,7 @@ export function HeroSection() {
                 </div>
                 <div className="relative aspect-[640/500] overflow-hidden rounded-2xl border border-saffron/30 shadow-2xl transition-transform duration-500 hover:-translate-y-1">
                   <Image
-                    src="/images/ruchi/gallery/2.jpg"
+                    src={cms.heroImageBottom}
                     alt="Rich spiced lamb chop special curry"
                     fill
                     sizes="(max-width: 1024px) 33vw, 18vw"

@@ -44,30 +44,40 @@ export function AuthView() {
   const [postcode, setPostcode] = useState("");
   const [regPassword, setRegPassword] = useState("");
 
-  const handleSignIn = (e: FormEvent) => {
+  const handleSignIn = async (e: FormEvent) => {
     e.preventDefault();
-    const res = signIn(loginEmail, loginPassword);
+    const res = await signIn(loginEmail, loginPassword);
     if (!res.ok) {
       setError(res.error ?? "Unable to sign in.");
       return;
     }
     setError("");
-    router.push(nextPath);
+    const target =
+      nextPath === "/account" &&
+      (res.user?.role === "ADMIN" || res.user?.role === "STAFF")
+        ? "/admin"
+        : nextPath;
+    router.push(target);
   };
 
-  const handleDemoSignIn = () => {
-    const res = signIn(DEMO_CREDENTIALS.email, DEMO_CREDENTIALS.password);
+  const handleDemoSignIn = async (email: string, password: string) => {
+    const res = await signIn(email, password);
     if (!res.ok) {
       setError(res.error ?? "Unable to sign in with demo account.");
       return;
     }
     setError("");
-    router.push(nextPath);
+    const target =
+      nextPath === "/account" &&
+      (res.user?.role === "ADMIN" || res.user?.role === "STAFF")
+        ? "/admin"
+        : nextPath;
+    router.push(target);
   };
 
-  const handleRegister = (e: FormEvent) => {
+  const handleRegister = async (e: FormEvent) => {
     e.preventDefault();
-    const res = register({
+    const res = await register({
       name,
       email: regEmail,
       phone,
@@ -118,7 +128,7 @@ export function AuthView() {
               </Link>
               <button
                 type="button"
-                onClick={signOut}
+                onClick={() => void signOut()}
                 className="text-xs font-semibold text-muted hover:text-crimson transition-colors pt-1 cursor-pointer"
               >
                 Sign out
@@ -146,7 +156,7 @@ export function AuthView() {
             <ul className="space-y-3.5 text-sm text-cream/80">
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="h-4 w-4 text-saffron-light shrink-0 mt-0.5" />
-                Auto-fill your name, phone &amp; Doncaster delivery address at
+                Auto-fill your name, phone &amp; Blackpool delivery address at
                 checkout.
               </li>
               <li className="flex items-start gap-2.5">
@@ -160,10 +170,10 @@ export function AuthView() {
               </li>
             </ul>
 
-            {/* 1-Click Demo Credentials */}
+            {/* 1-Click Demo Customer Credentials */}
             <div className="rounded-2xl bg-charcoal/90 border border-saffron/25 p-5 space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-saffron-light">
-                Quick Demo Account
+                Quick Demo Customer
               </p>
               <div className="text-xs text-cream/75 space-y-1">
                 <p>
@@ -181,17 +191,22 @@ export function AuthView() {
               </div>
               <button
                 type="button"
-                onClick={handleDemoSignIn}
+                onClick={() =>
+                  void handleDemoSignIn(
+                    DEMO_CREDENTIALS.email,
+                    DEMO_CREDENTIALS.password
+                  )
+                }
                 className="w-full rounded-full bg-saffron text-obsidian py-2.5 text-xs font-semibold hover:bg-saffron-light transition-colors cursor-pointer"
               >
-                Continue with Demo Account
+                Continue as Demo Customer
               </button>
             </div>
 
             <p className="text-[11px] text-cream/55 flex items-start gap-2 leading-relaxed">
               <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-saffron-light/70" />
-              Frontend preview auth — accounts &amp; order history are saved in
-              your browser locally.
+              Secured with scrypt password hashing &amp; HttpOnly server
+              sessions backed by SQLite.
             </p>
           </div>
 
@@ -387,7 +402,7 @@ export function AuthView() {
                       type="text"
                       value={postcode}
                       onChange={(e) => setPostcode(e.target.value)}
-                      placeholder="DN4 5EQ"
+                      placeholder="FY4 3RG"
                       className="w-full rounded-xl border border-sand bg-ivory px-4 py-3 text-sm text-ink uppercase focus:outline-none focus:ring-2 focus:ring-saffron"
                     />
                   </div>

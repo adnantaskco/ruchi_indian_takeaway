@@ -1,24 +1,31 @@
 export const SITE = {
-  name: "Ruchi Indian Takeaway",
+  name: "Ruchi Blackpool",
   shortName: "Ruchi",
   tagline: "British Bangladeshi & Indian Cuisine",
-  heroSubtitle: "Quality Food Delivered To Your Door in Doncaster",
+  heroSubtitle: "Quality Food Delivered To Your Door in Blackpool",
   heroDescription:
-    "A family-run takeaway loved by locals in Belle Vue. Crafted fresh daily by Chef Akbar and his team with regional recipes from across Bangladesh and the Indian sub-continent.",
-  phone: "01302 322 737",
-  phoneHref: "tel:01302322737",
+    "A family-run takeaway on Squires Gate Lane, Blackpool. Crafted fresh daily by Chef Akbar and his team with regional recipes from across Bangladesh and the Indian sub-continent.",
+  phone: "01253 400300",
+  phoneHref: "tel:01253400300",
+  phoneSecondary: "01253 400310",
+  phoneSecondaryHref: "tel:01253400310",
   email: "hello@ruchionline.co.uk",
   emailHref: "mailto:hello@ruchionline.co.uk",
   address: {
-    line1: "1 St. Helens Road",
-    line2: "Belle Vue",
-    city: "Doncaster",
-    postcode: "DN4 5EQ",
-    full: "1 St. Helens Road, Belle Vue, Doncaster, DN4 5EQ",
+    line1: "303-305 Squires Gate Lane",
+    line2: "",
+    city: "Blackpool",
+    postcode: "FY4 3RG",
+    full: "303-305 Squires Gate Lane, Blackpool, FY4 3RG",
   },
   coordinates: {
-    lat: 53.517129,
-    lng: -1.109608,
+    lat: 53.7821889,
+    lng: -3.0263421,
+  },
+  maps: {
+    shareUrl: "https://maps.app.goo.gl/bpQwyJEkChmWtVys7",
+    embedUrl:
+      "https://maps.google.com/maps?q=Ruchi+Indian+Takeaway,303-305+Squires+Gate+Lane,Blackpool,FY4+3RG&ll=53.7821889,-3.0263421&z=16&output=embed",
   },
   hours: {
     label: "Mon – Sun: 17:00 – 23:00",
@@ -35,7 +42,7 @@ export const SITE = {
   ordering: {
     officialOrderUrl: "https://ruchionline.co.uk/order",
     officialSiteUrl: "https://ruchionline.co.uk",
-    deliveryPostcodes: ["DN1", "DN2", "DN3", "DN4", "DN5", "DN6", "DN11"],
+    deliveryPostcodes: ["FY4"],
     minDeliveryOrder: 10,
     deliveryChargePerMile: 1,
     collectionDiscountPercent: 10,
@@ -46,14 +53,14 @@ export const SITE = {
     heading: "A Family Tradition of Flavour",
     subheading: "Our Story",
     paragraphs: [
-      "Ruchi Takeaway in Doncaster is a family-run Indian takeaway loved by locals. With hard work, imagination and consistently high standards, Ruchi has developed into one of the best-loved Indian takeaways in Doncaster.",
+      "Ruchi Blackpool is a family-run Indian takeaway on Squires Gate Lane loved by locals. With hard work, imagination and consistently high standards, Ruchi has developed into a go-to destination for authentic British Bangladeshi and Indian cuisine.",
       "As part of our commitment to continuous improvement, Ruchi has revised its famously inventive menu and gathered an expert team constantly striving to create dishes of the highest standards. Chef Akbar and his team take great care to choose only the best and freshest ingredients to give you a memorable takeaway experience.",
     ],
     menuIntro:
       "Our inventive menu overflows with fantastic regional recipes as well as some old favourites — collected from all over Bangladesh and the Indian sub-continent. We give our unique spin, using only the finest and freshest ingredients, to make every dish unforgettable.",
   },
   allergyNotice:
-    "If you have an allergy that could harm your health, or have religious requirements (such as halal or kosher), we strongly advise you to contact us directly before you place your order. Please contact 01302 322 737 for more information.",
+    "If you have an allergy that could harm your health, or have religious requirements (such as halal or kosher), we strongly advise you to contact us directly before you place your order. Please contact 01253 400300 or 01253 400310 for more information.",
   offers: [
     {
       id: "collection-10",
@@ -61,7 +68,7 @@ export const SITE = {
       title: "10% Off Collection",
       highlight: "Orders Over £20",
       description:
-        "Save 10% automatically when you collect your order over £20 directly from our Belle Vue kitchen.",
+        "Save 10% automatically when you collect your order over £20 directly from our Squires Gate Lane kitchen.",
       orderType: "collection" as const,
     },
     {
@@ -121,7 +128,7 @@ export const SITE = {
     {
       id: "polly",
       name: "Polly",
-      role: "Local Customer · Doncaster",
+      role: "Customer Review · ruchionline.co.uk",
       rating: 5,
       quote:
         "Always order from Ruchi and are never disappointed. Food always tastes great and they deliver at the time stated (generally an hour ahead so order early). Best Indian food in Doncaster.",
@@ -129,7 +136,7 @@ export const SITE = {
     {
       id: "rob",
       name: "Rob",
-      role: "Local Customer · Doncaster",
+      role: "Customer Review · ruchionline.co.uk",
       rating: 5,
       quote:
         "I love the menu here at Ruchi. I love the kufta bari starter. Could do with having naan kebabs on the menu they are my fav, superb. Will be ordering again soon.",
@@ -137,7 +144,7 @@ export const SITE = {
     {
       id: "fiona",
       name: "Fiona",
-      role: "Verified Diner · Doncaster",
+      role: "Customer Review · ruchionline.co.uk",
       rating: 5,
       quote:
         "I'm not the one to normally leave reviews.. but this food was outstanding and deserves recognition.. hot tasty and everything down to starters cooked to perfection.. plenty of salad and sauces too.. how every food delivery should be.. keep up the good work.. I'm impressed!",

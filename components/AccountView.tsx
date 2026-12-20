@@ -13,8 +13,9 @@ import {
   User,
 } from "lucide-react";
 import { formatPrice } from "@/lib/menu";
-import { useAuth, type SavedOrder } from "./AuthContext";
+import { useAuth } from "./AuthContext";
 import { useCart } from "./CartContext";
+import type { OrderRecord } from "@/lib/site-types";
 
 function ProfileEditor() {
   const { user, updateProfile } = useAuth();
@@ -24,9 +25,9 @@ function ProfileEditor() {
   const [postcode, setPostcode] = useState(user?.postcode ?? "");
   const [savedNotice, setSavedNotice] = useState(false);
 
-  const handleSave = (e: FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
-    const res = updateProfile({ name, phone, addressLine, postcode });
+    const res = await updateProfile({ name, phone, addressLine, postcode });
     if (res.ok) {
       setSavedNotice(true);
       window.setTimeout(() => setSavedNotice(false), 2600);
@@ -93,7 +94,7 @@ function ProfileEditor() {
             type="text"
             value={postcode}
             onChange={(e) => setPostcode(e.target.value)}
-            placeholder="DN4 5EQ"
+            placeholder="FY4 3RG"
             className="w-full rounded-xl border border-sand bg-ivory px-4 py-2.5 text-sm text-ink uppercase focus:outline-none focus:ring-2 focus:ring-saffron"
           />
         </div>
@@ -118,10 +119,10 @@ function ProfileEditor() {
 
 export function AccountView() {
   const router = useRouter();
-  const { user, orders, isAuthenticated, signOut } = useAuth();
+  const { user, orders, isAuthenticated, isStaff, signOut } = useAuth();
   const { addItem, setOrderType, openCart } = useCart();
 
-  const handleReorder = (order: SavedOrder) => {
+  const handleReorder = (order: OrderRecord) => {
     setOrderType(order.orderType);
     for (const item of order.items) {
       for (let q = 0; q < item.quantity; q++) {
@@ -191,6 +192,14 @@ export function AccountView() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
+            {isStaff && (
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-2 rounded-full border border-saffron/45 bg-saffron/15 px-5 py-2.5 text-xs font-semibold text-saffron-light hover:bg-saffron hover:text-obsidian transition-colors"
+              >
+                Admin Panel
+              </Link>
+            )}
             <Link
               href="/menu"
               className="inline-flex items-center gap-2 rounded-full bg-saffron text-obsidian px-6 py-2.5 text-sm font-semibold hover:bg-saffron-light transition-colors"
@@ -200,8 +209,8 @@ export function AccountView() {
             </Link>
             <button
               type="button"
-              onClick={() => {
-                signOut();
+              onClick={async () => {
+                await signOut();
                 router.push("/");
               }}
               className="inline-flex items-center gap-2 rounded-full border border-cream/25 px-5 py-2.5 text-xs font-semibold text-cream/85 hover:border-crimson-bright hover:text-crimson-bright transition-colors cursor-pointer"
@@ -270,8 +279,11 @@ export function AccountView() {
                             <span className="font-serif text-xl font-semibold text-ink">
                               {order.reference}
                             </span>
-                            <span className="rounded-full bg-emerald-500/12 border border-emerald-500/35 px-2.5 py-0.5 text-[11px] font-semibold text-ink">
-                              {order.status}
+                            <span className="rounded-full bg-emerald-500/12 border border-emerald-500/35 px-2.5 py-0.5 text-[11px] font-semibold text-ink uppercase">
+                              {order.status.replace(/_/g, " ")}
+                            </span>
+                            <span className="rounded-full bg-subtle border border-sand px-2 py-0.5 text-[10px] font-semibold text-muted uppercase">
+                              {order.paymentStatus}
                             </span>
                           </div>
                           <p className="text-xs text-muted mt-1">
@@ -319,7 +331,7 @@ export function AccountView() {
                         <span className="text-xs text-muted min-w-0 flex-1 break-words">
                           {order.orderType === "delivery"
                             ? `${order.addressLine}, ${order.postcode}`
-                            : "Collection · 1 St. Helens Rd, DN4 5EQ"}
+                            : "Collection · 303-305 Squires Gate Lane, FY4 3RG"}
                         </span>
                         <button
                           type="button"

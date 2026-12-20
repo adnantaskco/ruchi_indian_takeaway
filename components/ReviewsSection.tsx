@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Quote, Star } from "lucide-react";
-import { SITE } from "@/lib/site-data";
+import { useStoreData } from "./StoreDataContext";
 
 export function ReviewsSection({ showCta = false }: { showCta?: boolean }) {
+  const { reviews } = useStoreData();
+  const visibleReviews = reviews.filter((r) => r.active);
   return (
     <section
       id="reviews"
@@ -16,7 +20,7 @@ export function ReviewsSection({ showCta = false }: { showCta?: boolean }) {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-saffron-light mb-2">
-            Loved by Doncaster Locals
+            Loved by Our Locals
           </p>
           <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-cream">
             Customer Reviews
@@ -27,7 +31,7 @@ export function ReviewsSection({ showCta = false }: { showCta?: boolean }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {SITE.reviews.map((review) => (
+          {visibleReviews.map((review) => (
             <article
               key={review.id}
               className="flex flex-col justify-between rounded-3xl bg-charcoal/90 border border-saffron/20 p-7 sm:p-8 transition-all hover:border-saffron/50"

@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { SITE } from "@/lib/site-data";
 import { BrandLogo } from "./BrandLogo";
+import { useStoreData } from "./StoreDataContext";
 
 const FOOTER_NAV = [
   { label: "Home", href: "/" },
@@ -15,6 +18,9 @@ const FOOTER_NAV = [
 ];
 
 export function Footer() {
+  const { settings, cms } = useStoreData();
+  const primaryTel = `tel:${settings.phone.replace(/\s+/g, "")}`;
+  const secondaryTel = `tel:${settings.phoneSecondary.replace(/\s+/g, "")}`;
   return (
     <footer className="relative overflow-hidden bg-obsidian text-cream border-t border-saffron/20">
       <Image
@@ -36,16 +42,24 @@ export function Footer() {
           <div className="space-y-4">
             <BrandLogo variant="light" size="lg" showTagline />
             <p className="text-sm text-cream/70 max-w-xs leading-relaxed">
-              Family-run British Bangladeshi &amp; Indian takeaway serving Belle
-              Vue and Doncaster with fresh regional curries and chargrills.
+              {cms.footerBlurb}
             </p>
-            <a
-              href={SITE.phoneHref}
-              className="inline-flex items-center gap-2 font-serif text-2xl font-semibold text-saffron-light hover:text-cream transition-colors"
-            >
-              <Phone className="h-5 w-5" />
-              {SITE.phone}
-            </a>
+            <div className="flex flex-col gap-1">
+              <a
+                href={primaryTel}
+                className="inline-flex items-center gap-2 font-serif text-2xl font-semibold text-saffron-light hover:text-cream transition-colors"
+              >
+                <Phone className="h-5 w-5" />
+                {settings.phone}
+              </a>
+              <a
+                href={secondaryTel}
+                className="inline-flex items-center gap-2 font-serif text-xl font-semibold text-saffron-light/90 hover:text-cream transition-colors"
+              >
+                <Phone className="h-4 w-4 opacity-75" />
+                {settings.phoneSecondary}
+              </a>
+            </div>
           </div>
 
           {/* Quick Links Column */}
@@ -75,15 +89,22 @@ export function Footer() {
             <div className="space-y-3 text-sm text-cream/75">
               <p className="flex items-start gap-2.5">
                 <MapPin className="h-4 w-4 text-saffron-light shrink-0 mt-0.5" />
-                <span>{SITE.address.full}</span>
+                <a
+                  href={settings.mapsShareUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-saffron-light transition-colors"
+                >
+                  {settings.addressLine1}, {settings.city}, {settings.postcode}
+                </a>
               </p>
               <p className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-saffron-light shrink-0" />
                 <a
-                  href={SITE.emailHref}
+                  href={`mailto:${settings.email}`}
                   className="hover:text-saffron-light transition-colors break-all"
                 >
-                  {SITE.email}
+                  {settings.email}
                 </a>
               </p>
             </div>
@@ -140,7 +161,7 @@ export function Footer() {
               </a>
             ))}
           </div>
-          <p>© 2026 Ruchi Indian Takeaway Doncaster.</p>
+          <p>© 2026 Ruchi Blackpool.</p>
         </div>
       </div>
     </footer>

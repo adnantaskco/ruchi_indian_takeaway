@@ -31,18 +31,18 @@ const themeInitScript = `
 
 export const metadata: Metadata = {
   title: {
-    default: "Ruchi Indian Takeaway | Doncaster — British Bangladeshi & Indian Cuisine",
-    template: "%s | Ruchi Indian Takeaway",
+    default: "Ruchi Blackpool | Indian Takeaway — British Bangladeshi & Indian Cuisine",
+    template: "%s | Ruchi Blackpool",
   },
   description:
-    "Family-run British Bangladeshi & Indian takeaway in Belle Vue, Doncaster. Explore 115+ freshly prepared dishes from Chef Akbar's kitchen. 10% off collection over £20.",
+    "Family-run British Bangladeshi & Indian takeaway at 303-305 Squires Gate Lane, Blackpool, FY4 3RG. Explore 115+ freshly prepared dishes from Chef Akbar's kitchen. 10% off collection over £20.",
   keywords: [
-    "Ruchi Indian Takeaway",
-    "Indian takeaway Doncaster",
-    "Belle Vue takeaway",
+    "Ruchi Blackpool",
+    "Indian takeaway Blackpool",
+    "Squires Gate Lane takeaway",
     "British Bangladeshi cuisine",
-    "DN4 5EQ",
-    "curry delivery Doncaster",
+    "FY4 3RG",
+    "curry delivery Blackpool",
   ],
 };
 

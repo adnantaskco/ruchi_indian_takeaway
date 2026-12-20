@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import { Plus, SlidersHorizontal, Sparkles } from "lucide-react";
-import { getCategoryBySlug, getDisplayPrice } from "@/lib/menu";
+import { getDisplayPrice } from "@/lib/menu";
 import type { MenuItem } from "@/lib/types";
 import { useCart } from "./CartContext";
+import { useStoreData } from "./StoreDataContext";
 import { ItemModal } from "./ItemModal";
 
 export function SetMealsSection() {
   const { addItem } = useCart();
+  const { categories } = useStoreData();
   const [modalItem, setModalItem] = useState<MenuItem | null>(null);
-  const category = getCategoryBySlug("set-meals");
+  const category = categories.find((c) => c.slug === "set-meals");
 
   if (!category) return null;
 
