@@ -108,8 +108,61 @@ function CheckoutViewInner({
   const [requestedTime, setRequestedTime] = useState<string>("ASAP");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
   const [requestFreeBhajis, setRequestFreeBhajis] = useState(true);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    description: string;
+    discountAmount: number;
+  } | null>(null);
+  const [couponError, setCouponError] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+
+  const effectiveCouponDiscount = appliedCoupon
+    ? Math.min(subtotal - collectionDiscount, appliedCoupon.discountAmount)
+    : 0;
+  const finalTotal = Math.max(
+    0,
+    Number((total - effectiveCouponDiscount).toFixed(2))
+  );
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) {
+      setCouponError("Enter a promo code first.");
+      return;
+    }
+    setCouponLoading(true);
+    setCouponError("");
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, subtotal }),
+      });
+      const data = (await res.json()) as {
+        coupon?: { code: string; description: string };
+        discountAmount?: number;
+        error?: string;
+      };
+      if (!res.ok || !data.coupon) {
+        setAppliedCoupon(null);
+        setCouponError(data.error ?? "Invalid promo code.");
+        return;
+      }
+      setAppliedCoupon({
+        code: data.coupon.code,
+        description: data.coupon.description,
+        discountAmount: Number(data.discountAmount ?? 0),
+      });
+      setCouponInput("");
+    } catch {
+      setCouponError("Unable to verify promo code right now.");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
 
   const effectivePostcode = postcode || user?.postcode || "";
   const postcodeStatus = isPostcodeEligible(
@@ -174,6 +227,7 @@ function CheckoutViewInner({
         postcode: effectivePostcode.trim().toUpperCase(),
         notes: notes.trim(),
         freeBhajiRequested: qualifiesForFreeBhajis && requestFreeBhajis,
+        couponCode: appliedCoupon?.code,
         items,
       });
 
@@ -356,6 +410,12 @@ function CheckoutViewInner({
               </div>
 
               <div className="text-center pt-2 flex flex-wrap items-center justify-center gap-5">
+                <Link
+                  href={`/track?ref=${encodeURIComponent(submittedOrder.reference)}`}
+                  className="text-sm font-semibold text-crimson hover:text-saffron-dark transition-colors"
+                >
+                  Track Order Live →
+                </Link>
                 <Link
                   href="/account"
                   className="text-sm font-semibold text-ink hover:text-crimson transition-colors"
@@ -1025,6 +1085,51 @@ function CheckoutViewInner({
                   </p>
                 )}
 
+                {/* Promo / Coupon Code */}
+                <div className="space-y-2 pb-2 border-b border-white/10">
+                  {appliedCoupon ? (
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 px-3.5 py-2 text-xs">
+                      <span className="text-emerald-300 font-semibold">
+                        Code {appliedCoupon.code} applied (−
+                        {formatPrice(effectiveCouponDiscount)})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setAppliedCoupon(null)}
+                        className="text-cream/70 hover:text-cream underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => {
+                          setCouponInput(e.target.value.toUpperCase());
+                          if (couponError) setCouponError("");
+                        }}
+                        placeholder="Promo code (e.g. WELCOME10)"
+                        className="flex-1 min-w-0 rounded-full bg-white/10 border border-white/20 px-4 py-2 text-xs text-cream placeholder:text-cream/45 uppercase focus:outline-none focus:ring-1 focus:ring-saffron"
+                      />
+                      <button
+                        type="button"
+                        disabled={couponLoading}
+                        onClick={() => void handleApplyCoupon()}
+                        className="rounded-full bg-saffron/20 border border-saffron/45 px-4 py-2 text-xs font-semibold text-saffron-light hover:bg-saffron hover:text-obsidian transition-colors shrink-0 cursor-pointer"
+                      >
+                        {couponLoading ? "..." : "Apply"}
+                      </button>
+                    </div>
+                  )}
+                  {couponError && (
+                    <p className="text-[11px] text-crimson-bright">
+                      {couponError}
+                    </p>
+                  )}
+                </div>
+
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between text-cream/70">
                     <span>Subtotal</span>
@@ -1036,6 +1141,12 @@ function CheckoutViewInner({
                     <div className="flex justify-between text-emerald-400 font-medium">
                       <span>10% Collection Discount</span>
                       <span>−{formatPrice(collectionDiscount)}</span>
+                    </div>
+                  )}
+                  {effectiveCouponDiscount > 0 && appliedCoupon && (
+                    <div className="flex justify-between text-emerald-400 font-medium">
+                      <span>Promo ({appliedCoupon.code})</span>
+                      <span>−{formatPrice(effectiveCouponDiscount)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-cream/70">
@@ -1053,7 +1164,7 @@ function CheckoutViewInner({
                       Estimated Total
                     </span>
                     <span className="font-serif text-3xl font-semibold text-saffron-light">
-                      {formatPrice(total)}
+                      {formatPrice(finalTotal)}
                     </span>
                   </div>
                 </div>
@@ -1078,7 +1189,7 @@ function CheckoutViewInner({
                   >
                     {submitting
                       ? "Submitting Order..."
-                      : `Place Order · ${formatPrice(total)}`}
+                      : `Place Order · ${formatPrice(finalTotal)}`}
                   </button>
                 ) : (
                   <Link

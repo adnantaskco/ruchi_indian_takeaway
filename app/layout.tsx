@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteShell } from "@/components/SiteShell";
+import { JsonLdSchema } from "@/components/JsonLdSchema";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <JsonLdSchema />
       </head>
       <body className="min-h-full flex flex-col bg-ivory text-ink">
         <SiteShell>{children}</SiteShell>

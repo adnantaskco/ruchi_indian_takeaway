@@ -145,7 +145,35 @@ function initSchema(db: DatabaseSync) {
       email TEXT NOT NULL UNIQUE,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS coupons (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL UNIQUE,
+      description TEXT NOT NULL DEFAULT '',
+      discount_type TEXT NOT NULL DEFAULT 'PERCENT',
+      discount_value REAL NOT NULL DEFAULT 10,
+      min_order REAL NOT NULL DEFAULT 0,
+      active INTEGER NOT NULL DEFAULT 1,
+      expires_at TEXT,
+      used_count INTEGER NOT NULL DEFAULT 0,
+      max_uses INTEGER,
+      created_at TEXT NOT NULL
+    );
   `);
+
+  // Safe migration for orders coupon columns
+  const cols = db
+    .prepare("PRAGMA table_info(orders)")
+    .all()
+    .map((r) => String(r.name));
+  if (!cols.includes("coupon_code")) {
+    db.exec("ALTER TABLE orders ADD COLUMN coupon_code TEXT");
+  }
+  if (!cols.includes("coupon_discount")) {
+    db.exec(
+      "ALTER TABLE orders ADD COLUMN coupon_discount REAL NOT NULL DEFAULT 0"
+    );
+  }
 }
 
 function getDefaultSettings(): StoreSettings {
@@ -383,6 +411,27 @@ function seedIfNeeded(db: DatabaseSync) {
     SITE.gallery.forEach((g, i) => {
       stmt.run(`gallery-${i + 1}`, g.src, g.alt, g.caption, g.category, i + 1);
     });
+  }
+
+  // Seed starter promo code
+  const couponCount = (
+    db.prepare("SELECT COUNT(*) as count FROM coupons").get() as {
+      count: number;
+    }
+  ).count;
+  if (couponCount === 0) {
+    db.prepare(`
+      INSERT OR IGNORE INTO coupons (id, code, description, discount_type, discount_value, min_order, active, expires_at, used_count, max_uses, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, 1, NULL, 0, NULL, ?)
+    `).run(
+      "coupon-welcome10",
+      "WELCOME10",
+      "10% off your order over £15",
+      "PERCENT",
+      10,
+      15,
+      now
+    );
   }
 }
 

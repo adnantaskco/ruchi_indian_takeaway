@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDb, safeJsonParse } from "@/lib/server/db";
 import { requireUser } from "@/lib/server/auth";
+import { validateCouponForSubtotal } from "@/lib/server/coupons";
 import { getStoreSettings, mapOrderRow } from "@/lib/server/queries";
 import { isPostcodeEligible } from "@/lib/menu";
 import type { CartItem, MenuSubitem, OrderType } from "@/lib/types";
@@ -27,6 +28,7 @@ export async function POST(req: Request) {
       postcode?: string;
       notes?: string;
       freeBhajiRequested?: boolean;
+      couponCode?: string;
       items?: CartItem[];
     };
 
@@ -157,9 +159,20 @@ export async function POST(req: Request) {
           )
         : 0;
 
+    let couponCode: string | null = null;
+    let couponDiscount = 0;
+    if (body.couponCode && body.couponCode.trim()) {
+      const check = validateCouponForSubtotal(body.couponCode, subtotal);
+      if (!check.ok) {
+        return NextResponse.json({ error: check.error }, { status: 400 });
+      }
+      couponCode = check.coupon.code;
+      couponDiscount = check.discountAmount;
+    }
+
     const total = Math.max(
       0,
-      Number((subtotal - collectionDiscount).toFixed(2))
+      Number((subtotal - collectionDiscount - couponDiscount).toFixed(2))
     );
     const freeBhajiRequested =
       subtotal >= settings.freeBhajiThreshold && Boolean(body.freeBhajiRequested);
@@ -177,8 +190,8 @@ export async function POST(req: Request) {
         id, reference, user_id, created_at, updated_at, order_type, payment_method,
         payment_status, stripe_session_id, status, eta_minutes, requested_time,
         customer_name, phone, email, address_line, postcode, notes,
-        free_bhaji_requested, items_json, subtotal, collection_discount, total
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, 'UNPAID', NULL, 'NEW', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        free_bhaji_requested, items_json, subtotal, collection_discount, coupon_code, coupon_discount, total
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, 'UNPAID', NULL, 'NEW', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       id,
       reference,
@@ -199,8 +212,16 @@ export async function POST(req: Request) {
       JSON.stringify(verifiedItems),
       subtotal,
       collectionDiscount,
+      couponCode,
+      couponDiscount,
       total
     );
+
+    if (couponCode) {
+      db.prepare(
+        "UPDATE coupons SET used_count = used_count + 1 WHERE UPPER(code) = ?"
+      ).run(couponCode);
+    }
 
     const created = db
       .prepare("SELECT * FROM orders WHERE id = ?")

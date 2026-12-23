@@ -190,6 +190,8 @@ export function mapOrderRow(row: Record<string, unknown>): OrderRecord {
     items: safeJsonParse<CartItem[]>(String(row.items_json ?? "[]"), []),
     subtotal: Number(row.subtotal),
     collectionDiscount: Number(row.collection_discount),
+    couponCode: row.coupon_code ? String(row.coupon_code) : null,
+    couponDiscount: Number(row.coupon_discount ?? 0),
     total: Number(row.total),
   };
 }

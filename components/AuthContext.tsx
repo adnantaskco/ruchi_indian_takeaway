@@ -50,6 +50,7 @@ export interface PlaceOrderInput {
   postcode: string;
   notes: string;
   freeBhajiRequested: boolean;
+  couponCode?: string;
   items: CartItem[];
 }
 

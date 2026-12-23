@@ -121,6 +121,20 @@ export interface ServerUser {
   createdAt: string;
 }
 
+export interface CouponRecord {
+  id: string;
+  code: string;
+  description: string;
+  discountType: "PERCENT" | "FIXED";
+  discountValue: number;
+  minOrder: number;
+  active: boolean;
+  expiresAt: string | null;
+  usedCount: number;
+  maxUses: number | null;
+  createdAt: string;
+}
+
 export interface OrderRecord {
   id: string;
   reference: string;
@@ -144,6 +158,8 @@ export interface OrderRecord {
   items: CartItem[];
   subtotal: number;
   collectionDiscount: number;
+  couponCode: string | null;
+  couponDiscount: number;
   total: number;
 }
 

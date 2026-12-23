@@ -13,6 +13,8 @@ import {
   Mail,
   Menu,
   Settings,
+  Tag,
+  Users,
   UtensilsCrossed,
   X,
 } from "lucide-react";
@@ -24,8 +26,10 @@ const ADMIN_LINKS = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard, adminOnly: false },
   { label: "Live Orders", href: "/admin/orders", icon: Bell, adminOnly: false },
   { label: "Menu Manager", href: "/admin/menu", icon: UtensilsCrossed, adminOnly: false },
+  { label: "Promo Codes", href: "/admin/coupons", icon: Tag, adminOnly: true },
   { label: "CMS & Media", href: "/admin/cms", icon: FileText, adminOnly: true },
   { label: "Messages & Leads", href: "/admin/messages", icon: Mail, adminOnly: false },
+  { label: "Staff & Users", href: "/admin/users", icon: Users, adminOnly: true },
   { label: "Store Settings", href: "/admin/settings", icon: Settings, adminOnly: true },
 ] as const;
 

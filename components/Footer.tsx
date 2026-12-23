@@ -11,6 +11,7 @@ const FOOTER_NAV = [
   { label: "Home", href: "/" },
   { label: "Menu", href: "/menu" },
   { label: "Offers", href: "/offers" },
+  { label: "Track Order", href: "/track" },
   { label: "Our Story", href: "/story" },
   { label: "Reviews", href: "/reviews" },
   { label: "Gallery", href: "/gallery" },
@@ -149,16 +150,19 @@ export function Footer() {
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/55">
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            {SITE.legal.map((item) => (
-              <a
-                key={item.label}
+            {[
+              { label: "Allergens", href: "/allergens" },
+              { label: "Privacy Policy", href: "/privacy" },
+              { label: "Terms & Conditions", href: "/terms" },
+              { label: "Cookie Policy", href: "/cookies" },
+            ].map((item) => (
+              <Link
+                key={item.href}
                 href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="hover:text-saffron-light transition-colors"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </div>
           <p>© 2026 Ruchi Blackpool.</p>

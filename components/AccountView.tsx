@@ -333,14 +333,22 @@ export function AccountView() {
                             ? `${order.addressLine}, ${order.postcode}`
                             : "Collection · 303-305 Squires Gate Lane, FY4 3RG"}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => handleReorder(order)}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-obsidian text-cream px-4 py-2 text-xs font-semibold hover:bg-crimson transition-colors border border-saffron/30 shrink-0 cursor-pointer"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" />
-                          Reorder
-                        </button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <Link
+                            href={`/track?ref=${encodeURIComponent(order.reference)}`}
+                            className="inline-flex items-center rounded-full border border-sand bg-subtle px-3.5 py-2 text-xs font-semibold text-ink hover:border-saffron transition-colors"
+                          >
+                            Track Live
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleReorder(order)}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-obsidian text-cream px-4 py-2 text-xs font-semibold hover:bg-crimson transition-colors border border-saffron/30 shrink-0 cursor-pointer"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            Reorder
+                          </button>
+                        </div>
                       </div>
                     </article>
                   );
