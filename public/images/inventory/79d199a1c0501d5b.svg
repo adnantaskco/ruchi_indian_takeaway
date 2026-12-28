@@ -1,0 +1,48 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="217" height="222.991" viewBox="0 0 217 222.991" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Group" opacity="0.1">
+<g id="Group_2">
+<path id="Vector" d="M217 154.939L100.913 81.885L114.924 222.991L154.285 168.284L217 154.939Z" fill="url(#paint0_radial_0_51)"/>
+<path id="Vector_2" d="M125.888 218.218C148.718 210.633 165.669 191.614 176.371 169.507L158.147 173.385L125.888 218.218Z" fill="url(#paint1_radial_0_51)"/>
+<path id="Vector_3" d="M185.225 128.506C188.884 106.321 186.539 85.5131 177.844 73.6137C151.667 37.7918 32.8346 37.6767 6.08236 80.1579C-13.947 111.965 15.6125 209.897 92.969 217.819C98.3999 218.376 103.601 218.334 108.58 217.798L94.0136 71.1071L185.225 128.506Z" fill="url(#paint2_radial_0_51)"/>
+<g id="Group_3">
+<path id="Vector_4" d="M13.5543 81.0816C29.9465 55.0527 80.9064 45.0191 123.943 49.3899C79.5234 42.9815 23.435 52.6079 6.08237 80.1624C-13.947 111.969 15.6125 209.901 92.9673 217.823C93.5308 217.882 94.0806 217.906 94.6373 217.951C21.6207 205.867 -5.96651 112.081 13.5543 81.0816Z" fill="url(#paint3_linear_0_51)"/>
+</g>
+<g id="Vector_5">
+<use xlink:href="#stroke0_0_51" fill="url(#paint4_radial_0_51)"/>
+<use xlink:href="#stroke0_0_51" fill="url(#paint5_radial_0_51)"/>
+</g>
+</g>
+<path id="Vector_6" d="M100.913 81.8852L191.638 150.658L153.06 159.786L114.924 222.991L154.285 168.284L217 154.94L100.913 81.8852Z" fill="url(#paint6_linear_0_51)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_51" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(190.855 89.4451) scale(120.76 160.663)">
+<stop stop-color="#FF6B66"/>
+<stop offset="0.9" stop-color="#FC4A1A"/>
+</radialGradient>
+<radialGradient id="paint1_radial_0_51" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(144.792 56.6212) scale(194.412 194.412)">
+<stop stop-color="#F7B733"/>
+<stop offset="0.9" stop-color="#FC4A1A"/>
+</radialGradient>
+<radialGradient id="paint2_radial_0_51" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(144.797 56.6207) scale(194.411 194.411)">
+<stop stop-color="#FF6B66"/>
+<stop offset="0.9" stop-color="#FC4A1A"/>
+</radialGradient>
+<linearGradient id="paint3_linear_0_51" x1="13.9544" y1="51.4131" x2="125.897" y2="167.489" gradientUnits="userSpaceOnUse">
+<stop offset="0.0047" stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="paint4_radial_0_51" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(144.794 56.6223) scale(194.41 194.41)">
+<stop stop-color="#F7B733"/>
+<stop offset="0.9" stop-color="#FC4A1A"/>
+</radialGradient>
+<radialGradient id="paint5_radial_0_51" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(114.458 3.03401) scale(113.592 64.4754)">
+<stop stop-color="#FF6B66"/>
+<stop offset="0.9" stop-color="#FC4A1A"/>
+</radialGradient>
+<linearGradient id="paint6_linear_0_51" x1="248.579" y1="160.207" x2="90.5965" y2="151.481" gradientUnits="userSpaceOnUse">
+<stop offset="0.0047" stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<path id="stroke0_0_51" d="M45.9193 20.7244C48.0377 18.259 50.443 16.0822 53.003 14.182C55.5646 12.2801 58.3255 10.684 61.2549 9.53291C64.1653 8.35088 67.1977 7.49356 70.3092 7.09668C71.8451 6.80976 73.4275 6.78223 74.9858 6.66884C76.5544 6.64135 78.1299 6.66368 79.6967 6.74958C85.9866 7.19972 92.1047 8.6962 97.5304 11.5379C102.997 14.2834 107.744 18.2796 111.747 22.9322C115.727 27.6242 119.006 32.9641 121.582 38.6646C122.678 41.0768 123.637 43.5543 124.501 46.0627C129.423 46.7637 134.306 47.6725 139.051 48.7996C138.958 48.5315 138.871 48.2567 138.778 47.9887C138.172 46.2843 137.512 44.6109 136.819 42.9546C135.428 39.6473 133.849 36.426 132.095 33.2956C128.6 27.0333 124.293 21.1488 119.13 16.0118C113.948 10.916 107.827 6.59325 101.023 3.86322C94.2609 1.02839 86.9384 -0.0935035 79.8376 0.00614509C78.0543 0.0576875 76.2675 0.181415 74.4944 0.365249C72.7197 0.638424 70.9466 0.832525 69.2079 1.29984C65.7082 2.0558 62.3149 3.32545 59.1382 4.94216C55.9391 6.52795 52.9978 8.57763 50.3589 10.9056C47.7199 13.2319 45.3283 15.8108 43.2941 18.6181C39.1999 24.219 36.2001 30.4436 34.0336 36.8675C31.8912 43.3 30.4377 49.9335 29.8553 56.6271C30.9944 50.0125 32.9891 43.5766 35.6092 37.4723C38.2413 31.3731 41.655 25.633 45.9193 20.7244Z"/>
+</defs>
+</svg>

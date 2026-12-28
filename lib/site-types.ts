@@ -213,3 +213,15 @@ export interface AdminCategoryRow {
   position: number;
   items: AdminMenuItemRow[];
 }
+
+export interface InventoryItem {
+  id: string;
+  name: string;
+  category: string;
+  quantity: number;
+  unit: string;
+  reorderLevel: number;
+  unitCost: number;
+  supplier: string;
+  updatedAt: string;
+}

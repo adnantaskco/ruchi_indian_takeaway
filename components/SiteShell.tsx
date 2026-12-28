@@ -62,9 +62,10 @@ function GlobalOverlays() {
 
 function ShellInner({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isAdminRoute = pathname.startsWith("/admin");
+  const isStandaloneRoute =
+    pathname.startsWith("/admin") || pathname.startsWith("/inventory");
 
-  if (isAdminRoute) {
+  if (isStandaloneRoute) {
     return (
       <div className="min-h-screen flex flex-col bg-ivory text-ink">
         {children}

@@ -1,0 +1,25 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="327.529" height="208.038" viewBox="0 0 327.529 208.038" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Rectangle 31" opacity="0.4" filter="url(#filter0_f_0_278)">
+<path d="M87.6727 124.592C102.57 130.257 103.579 131.477 119.151 131.477C134.724 131.477 129.061 95.8234 148.88 95.8234C168.699 95.8234 165.868 124.592 209.282 124.592C226.328 124.592 221.572 134.547 237.926 129.954C254.28 125.36 254.124 101.45 256.942 65.7302C273.376 65.7302 256.942 144.755 256.942 144.755H68.1879C68.1879 144.755 57.1528 63.2833 68.1877 63.2833C70.5346 101.083 72.7757 118.927 87.6727 124.592Z" fill="url(#paint0_linear_0_278)"/>
+</g>
+<defs>
+<filter id="filter0_f_0_278" x="1.93558e-07" y="0" width="327.529" height="208.038" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="31.6417" result="effect1_foregroundBlur_0_278"/>
+</filter>
+<linearGradient id="paint0_linear_0_278" x1="68.1868" y1="144.754" x2="256.941" y2="144.754" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF833F"/>
+<stop offset="0.0698238" stop-color="#FFC72F"/>
+<stop offset="0.136807" stop-color="#E5FF3F"/>
+<stop offset="0.20379" stop-color="#90FF41"/>
+<stop offset="0.297255" stop-color="#43FF91"/>
+<stop offset="0.435895" stop-color="#0FFBFF"/>
+<stop offset="0.569862" stop-color="#4193FF"/>
+<stop offset="0.668" stop-color="#393FFF"/>
+<stop offset="0.794178" stop-color="#A73BFF"/>
+<stop offset="0.890758" stop-color="#FF37DA"/>
+<stop offset="1" stop-color="#FF3E3E"/>
+</linearGradient>
+</defs>
+</svg>

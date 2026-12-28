@@ -159,6 +159,18 @@ function initSchema(db: DatabaseSync) {
       max_uses INTEGER,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS inventory_items (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      category TEXT NOT NULL,
+      quantity REAL NOT NULL DEFAULT 0,
+      unit TEXT NOT NULL DEFAULT 'kg',
+      reorder_level REAL NOT NULL DEFAULT 5,
+      unit_cost REAL NOT NULL DEFAULT 0,
+      supplier TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL
+    );
   `);
 
   // Safe migration for orders coupon columns
@@ -432,6 +444,41 @@ function seedIfNeeded(db: DatabaseSync) {
       15,
       now
     );
+  }
+
+  // Seed starter kitchen inventory
+  const invCount = (
+    db.prepare("SELECT COUNT(*) as count FROM inventory_items").get() as {
+      count: number;
+    }
+  ).count;
+  if (invCount === 0) {
+    const seedInv: Array<[string, string, string, number, string, number, number, string]> = [
+      ["inv-chicken", "Chicken Breast Fillet", "Meat & Seafood", 22, "kg", 10, 6.2, "Blackpool Wholesale Meats"],
+      ["inv-lamb", "Spring Lamb (Boneless)", "Meat & Seafood", 8, "kg", 8, 10.5, "Blackpool Wholesale Meats"],
+      ["inv-king-prawn", "King Prawns (Shelled)", "Meat & Seafood", 4, "kg", 5, 14.0, "Fylde Coast Seafoods"],
+      ["inv-rice", "Basmati Rice (Aged)", "Spices & Dry Goods", 40, "kg", 15, 1.9, "Asian Cash & Carry"],
+      ["inv-flour", "Naan Plain Flour", "Spices & Dry Goods", 25, "kg", 10, 0.95, "Asian Cash & Carry"],
+      ["inv-onions", "Red & Brown Onions", "Produce", 18, "kg", 10, 0.85, "Lancashire Fresh Veg"],
+      ["inv-coriander", "Fresh Coriander Bunches", "Produce", 6, "bunches", 8, 0.9, "Lancashire Fresh Veg"],
+      ["inv-garlic-ginger", "Garlic & Ginger Paste", "Spices & Dry Goods", 7, "kg", 3, 3.8, "Asian Cash & Carry"],
+      ["inv-ghee", "Pure Butter Ghee", "Dairy & Oils", 9, "kg", 4, 8.5, "Asian Cash & Carry"],
+      ["inv-oil", "Vegetable Cooking Oil", "Dairy & Oils", 30, "L", 12, 1.6, "Booker Wholesale"],
+      ["inv-yogurt", "Natural Set Yogurt", "Dairy & Oils", 10, "kg", 4, 2.1, "Booker Wholesale"],
+      ["inv-popadoms", "Uncooked Popadoms", "Spices & Dry Goods", 14, "packs", 5, 1.75, "Asian Cash & Carry"],
+      ["inv-foil-650", "Foil Curry Trays (No. 2)", "Packaging", 180, "pcs", 80, 0.14, "UK Packaging Direct"],
+      ["inv-bags", "Kraft Takeaway Bags", "Packaging", 0, "packs", 2, 7.5, "UK Packaging Direct"],
+      ["inv-coke", "Coca-Cola (330ml Cans)", "Drinks", 48, "cans", 24, 0.55, "Booker Wholesale"],
+      ["inv-diet-coke", "Diet Coca-Cola (330ml Cans)", "Drinks", 18, "cans", 24, 0.55, "Booker Wholesale"],
+      ["inv-pepsi", "Pepsi (330ml Cans)", "Drinks", 36, "cans", 24, 0.5, "Booker Wholesale"],
+    ];
+    const insertInv = db.prepare(`
+      INSERT OR IGNORE INTO inventory_items (id, name, category, quantity, unit, reorder_level, unit_cost, supplier, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    for (const row of seedInv) {
+      insertInv.run(...row, now);
+    }
   }
 }
 

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Bell,
+  Boxes,
   ExternalLink,
   FileText,
   LayoutDashboard,
@@ -26,6 +27,7 @@ const ADMIN_LINKS = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard, adminOnly: false },
   { label: "Live Orders", href: "/admin/orders", icon: Bell, adminOnly: false },
   { label: "Menu Manager", href: "/admin/menu", icon: UtensilsCrossed, adminOnly: false },
+  { label: "Inventory", href: "/admin/inventory", icon: Boxes, adminOnly: false },
   { label: "Promo Codes", href: "/admin/coupons", icon: Tag, adminOnly: true },
   { label: "CMS & Media", href: "/admin/cms", icon: FileText, adminOnly: true },
   { label: "Messages & Leads", href: "/admin/messages", icon: Mail, adminOnly: false },
